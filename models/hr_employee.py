@@ -1,0 +1,81 @@
+"""@file
+Antigüedad del empleado y días de vacaciones que le corresponden por la LCT.
+
+Art. 150: 14 días corridos hasta 5 años de antigüedad, 21 con más de 5, 28 con más de 10 y 35 con más de
+20. La antigüedad se mira al 31 de diciembre del año al que corresponden las vacaciones. Art. 151 y 153:
+quien no trabajó al menos la mitad de los días hábiles del año tiene 1 día cada 20 trabajados.
+"""
+from datetime import date, timedelta
+
+from odoo import fields, models
+
+## (años que hay que superar, días corridos), de mayor a menor.
+LCT_SCALE = [(20, 35), (10, 28), (5, 21)]
+LCT_BASE_DAYS = 14
+LCT_DAYS_PER_VACATION_DAY = 20
+
+
+class HrEmployee(models.Model):
+    """Empleado con fecha de antigüedad reconocida y cálculo de vacaciones LCT."""
+
+    _inherit = "hr.employee"
+
+    seniority_date = fields.Date(
+        string="Antigüedad reconocida desde", groups="hr.group_hr_user", tracking=True,
+        help="Fecha desde la que se cuenta la antigüedad cuando no es la de ingreso (por ejemplo, viene de "
+        "otra empresa del grupo). Vacía: se usa la fecha de ingreso del contrato.",
+    )
+
+    def _get_seniority_date(self):
+        """@return Fecha desde la que se cuenta la antigüedad, o False si no hay ninguna cargada."""
+        self.ensure_one()
+        employee = self.sudo()
+        return employee.seniority_date or employee.contract_date_start or False
+
+    def _lct_workdays(self, date_from, date_to):
+        """Días hábiles del empleado entre dos fechas: los días de la semana de su horario (lunes a
+        viernes si no tiene). No se descuentan feriados ni licencias: la LCT los computa como trabajados
+        (art. 152).
+
+        @return Cantidad de días.
+        """
+        self.ensure_one()
+        weekdays = {int(day) for day in self.sudo().resource_calendar_id.attendance_ids.mapped("dayofweek")}
+        weekdays = weekdays or {0, 1, 2, 3, 4}
+        days = (date_to - date_from).days + 1
+        return sum(1 for i in range(max(days, 0)) if (date_from + timedelta(days=i)).weekday() in weekdays)
+
+    def _lct_vacation_days(self, year):
+        """Días corridos de vacaciones que corresponden por el año `year`.
+
+        @param year Año al que corresponden las vacaciones (antigüedad al 31/12 de ese año).
+        @return (días, explicación). 0 días si no hay fecha de antigüedad o ingresó después de ese año.
+        """
+        self.ensure_one()
+        seniority = self._get_seniority_date()
+        if not seniority:
+            return 0, "Sin fecha de ingreso cargada"
+        cutoff = date(year, 12, 31)
+        if seniority > cutoff:
+            return 0, f"Ingresó después del 31/12/{year}"
+        if seniority.year == year:
+            worked = self._lct_workdays(seniority, cutoff)
+            total = self._lct_workdays(date(year, 1, 1), cutoff)
+            if worked * 2 >= total:
+                return LCT_BASE_DAYS, f"Ingresó en {year} y trabajó más de la mitad de los días hábiles"
+            days = worked // LCT_DAYS_PER_VACATION_DAY
+            return days, f"Ingresó en {year}: {worked} días hábiles trabajados, 1 día cada 20 (art. 153)"
+        for years, days in LCT_SCALE:
+            # "Más de N años" al 31/12: la antigüedad empezó antes del 31/12 de N años atrás
+            if seniority < date(year - years, 12, 31):
+                return days, f"Más de {years} años de antigüedad al 31/12/{year}"
+        return LCT_BASE_DAYS, f"Hasta 5 años de antigüedad al 31/12/{year}"
+
+    def action_open_lct_allocations(self):
+        """Abre los saldos de vacaciones LCT de la persona."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "hr_crucianelli_holidays.hr_leave_allocation_action_lct")
+        action["domain"] = [("lct_year", "!=", False), ("employee_id", "=", self.id)]
+        action["context"] = {}
+        return action

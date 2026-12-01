@@ -1,0 +1,2 @@
+from . import hr_absenteeism_report
+from . import hr_lct_vacation_wizard

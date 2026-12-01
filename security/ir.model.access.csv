@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_lct_vacation_wizard_user,hr.lct.vacation.wizard oficial de ausencias,model_hr_lct_vacation_wizard,hr_holidays.group_hr_holidays_user,1,1,1,1
+access_hr_absenteeism_report_user,hr.absenteeism.report oficial de ausencias,model_hr_absenteeism_report,hr_holidays.group_hr_holidays_user,1,1,1,1

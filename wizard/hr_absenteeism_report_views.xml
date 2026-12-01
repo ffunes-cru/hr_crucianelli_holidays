@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_absenteeism_report_view_form" model="ir.ui.view">
+        <field name="name">hr.absenteeism.report.form</field>
+        <field name="model">hr.absenteeism.report</field>
+        <field name="arch" type="xml">
+            <form string="Indicador de ausentismo">
+                <sheet>
+                    <group>
+                        <group string="Período y alcance">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"
+                                   options="{'no_create': True}"/>
+                            <field name="department_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Ausentismo">
+                            <field name="rate"/>
+                            <field name="lost_hours" widget="float_time"/>
+                            <field name="expected_hours" widget="float_time"/>
+                            <field name="headcount"/>
+                        </group>
+                    </group>
+                    <field name="detail" readonly="1" invisible="not detail"/>
+                    <p class="text-muted">
+                        Ausentismo = horas perdidas / horas laborables teóricas × 100. Cuentan las ausencias
+                        aprobadas de los tipos marcados "Cuenta para el ausentismo"; vacaciones y
+                        capacitación no cuentan.
+                    </p>
+                </sheet>
+                <footer>
+                    <button name="action_view_leaves" type="object" string="Ver las ausencias" class="btn-primary"/>
+                    <button string="Cerrar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_absenteeism_report_action" model="ir.actions.act_window">
+        <field name="name">Indicador de ausentismo</field>
+        <field name="res_model">hr.absenteeism.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_absenteeism_report" action="hr_absenteeism_report_action"
+              parent="hr_holidays.menu_hr_holidays_report" sequence="30"
+              groups="hr_holidays.group_hr_holidays_user"/>
+</odoo>

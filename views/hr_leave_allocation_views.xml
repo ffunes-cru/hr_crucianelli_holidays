@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Saldos de vacaciones LCT: una fila por persona y año -->
+    <record id="hr_leave_allocation_view_list_lct" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.list.lct</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list create="0" editable="bottom" decoration-muted="lct_balance == 0"
+                  decoration-danger="lct_balance &lt; 0">
+                <field name="legajo" readonly="1"/>
+                <field name="employee_id" readonly="1"/>
+                <field name="department_id" readonly="1" optional="show"/>
+                <field name="lct_year" readonly="1"/>
+                <field name="number_of_days" string="Corresponden" sum="Corresponden"
+                       readonly="state not in ('confirm', 'validate')"/>
+                <field name="lct_days_taken" string="Tomados"/>
+                <field name="lct_days_paid" sum="Liquidados"/>
+                <field name="lct_balance"/>
+                <field name="lct_detail" optional="show"/>
+                <field name="state" widget="badge" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_leave_allocation_view_search_lct" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.search.lct</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="lct_year"/>
+                <group>
+                    <filter name="group_year" string="Año" context="{'group_by': 'lct_year'}"/>
+                    <filter name="group_department" string="Sector" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_employee" string="Empleado" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_leave_allocation_action_lct" model="ir.actions.act_window">
+        <field name="name">Saldos de vacaciones LCT</field>
+        <field name="res_model">hr.leave.allocation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('lct_year', '!=', False)]</field>
+        <field name="context">{'search_default_group_year': 1}</field>
+        <field name="search_view_id" ref="hr_leave_allocation_view_search_lct"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_leave_allocation_view_list_lct')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay vacaciones asignadas</p>
+            <p>Se asignan solas desde el 1/10 de cada año, según la antigüedad al 31/12. También se
+               pueden asignar con "Asignar vacaciones LCT".</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_lct_balances" action="hr_leave_allocation_action_lct"
+              parent="hr_holidays.menu_hr_holidays_management" sequence="30"
+              groups="hr_holidays.group_hr_holidays_user"/>
+</odoo>

@@ -1,0 +1,79 @@
+# Novedades y Vacaciones LCT Crucianelli (`hr_crucianelli_holidays`)
+
+Fase 2 del reemplazo de la app de Gestión de Personas, sobre el módulo Ausencias de Odoo 19 Community:
+tipos de novedad con código, vacaciones según la Ley de Contrato de Trabajo e indicador de ausentismo.
+
+Depende de `hr_holidays`, `hr_crucianelli` y `hr_holidays_natural_period`
+([OCA/hr-holidays](https://github.com/OCA/hr-holidays), días corridos).
+
+## Tipos de novedad
+
+Cada novedad de la app es un tipo de ausencia con un **código**, que es lo que usa la liquidación para
+reconocerla:
+
+| Código | Tipo | Unidad | Certificado | Cuenta para el ausentismo |
+|---|---|---|---|---|
+| `VAC` | Vacaciones LCT | Días corridos | No | No |
+| `ENF` | Ausencia por enfermedad | Días | Sí | Sí |
+| `ART` | Accidente laboral (ART) | Días | Sí | Sí |
+| `PERM_MED` | Permiso médico | Horas | Sí | Sí |
+| `LIC_ESP` | Licencia especial | Días | No | Sí |
+| `SUSP` | Suspensión | Días | No | Sí |
+| `FALTA` | Falta injustificada | Días | No | Sí |
+| `CAPAC` | Capacitación | Horas | No | No |
+
+Todas las aprueba RR. HH. (*Ausencias: Oficial*) y son de todas las empresas. Se ajustan en *Ausencias ›
+Configuración › Tipos de ausencia*; una actualización del módulo no pisa los cambios.
+
+Llegada tarde, salida anticipada, "no trajo tarjeta" y horas extra **no** son ausencias: salen del reloj y están
+en `hr_crucianelli_attendance`.
+
+## Vacaciones LCT
+
+Días corridos que corresponden por año, según la antigüedad **al 31 de diciembre** de ese año (art. 150):
+
+| Antigüedad | Días |
+|---|---|
+| Hasta 5 años | 14 |
+| Más de 5 | 21 |
+| Más de 10 | 28 |
+| Más de 20 | 35 |
+
+- **Ingreso en el año** (arts. 151 y 153): con al menos la mitad de los días hábiles trabajados, 14 días; si
+  no, 1 día cada 20 días hábiles trabajados. Los días hábiles son los del horario de la persona.
+- **Antigüedad:** se cuenta desde *Antigüedad reconocida desde* (ficha del empleado) y, si está vacía, desde la
+  fecha de ingreso del contrato.
+- **Asignación:** una por persona y por año, sobre el tipo *Vacaciones LCT*, válida desde el 1/10. Una tarea
+  diaria la crea desde esa fecha para quien le falte; *Ausencias › Gestión › Asignar vacaciones LCT* lo hace
+  a mano para cualquier año. No modifica las que ya existen.
+- **Saldos** (*Ausencias › Gestión › Saldos de vacaciones LCT*): corresponden, tomados, liquidados y saldo, por
+  persona y año. Los días liquidados (pagados sin gozar) se cargan a mano y descuentan del saldo.
+
+## Indicador de ausentismo
+
+*Ausencias › Informes › Indicador de ausentismo*: horas perdidas / horas laborables teóricas × 100, por
+empresa y sector, con el detalle por tipo de novedad.
+
+- **Horas teóricas:** las del horario de cada persona en el período, sin feriados, desde su ingreso y hasta su
+  egreso.
+- **Horas perdidas:** las de las ausencias **aprobadas** de los tipos marcados *Cuenta para el ausentismo*.
+
+Las ausencias que detecta el control de fichadas no entran solas: cuentan cuando se cargan como *Falta
+injustificada* u otra novedad.
+
+## Con `payroll_arg`
+
+`payroll_arg` paga las vacaciones aprobadas y reconoce el tipo por el código `VAC`, así que lee las de este
+módulo. También crea su propio tipo "Licencia por Vacaciones (LCT)", sin asignación: con los dos módulos
+instalados conviene archivar ese y usar *Vacaciones LCT*.
+
+## Tests
+
+```sh
+.venv/bin/python odoo-bin -d <base_de_prueba> --addons-path=<oca>,addons,odoo/addons \
+    -i hr_crucianelli_holidays --test-tags=/hr_crucianelli_holidays --stop-after-init
+```
+
+## Licencia
+
+AGPL-3.0. Ver `LICENSE`.
