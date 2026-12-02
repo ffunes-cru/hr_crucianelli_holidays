@@ -74,6 +74,7 @@
     <record id="leave_type_falta_injustificada" model="hr.leave.type">
         <field name="name">Falta injustificada</field>
         <field name="code">FALTA</field>
+        <field name="is_unjustified" eval="True"/>
         <field name="sequence">7</field>
         <field name="requires_allocation" eval="False"/>
         <field name="request_unit">day</field>
