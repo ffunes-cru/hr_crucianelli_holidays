@@ -30,6 +30,6 @@
     </record>
 
     <menuitem id="menu_lct_generate" action="hr_lct_vacation_wizard_action"
-              parent="hr_holidays.menu_hr_holidays_management" sequence="31"
+              parent="menu_vacaciones" sequence="31"
               groups="hr_holidays.group_hr_holidays_user"/>
 </odoo>
