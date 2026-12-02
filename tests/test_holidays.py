@@ -5,6 +5,7 @@ from datetime import date, datetime
 
 from psycopg2 import IntegrityError
 
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
@@ -154,3 +155,40 @@ class TestHolidays(TransactionCase):
         self.assertEqual((report.expected_hours, report.lost_hours), (64, 8))
         self.assertEqual(self.env["hr.leave"].search(report._leave_domain(report._employees())), sick)
         self.assertLess(datetime(2026, 11, 3), sick.date_to)
+
+    def _sick_leave(self, employee, day_from, day_to):
+        return self.env["hr.leave"].with_context(leave_skip_date_check=True).create({
+            "name": "Gripe", "employee_id": employee.id, "holiday_status_id": self.sick.id,
+            "request_date_from": day_from, "request_date_to": day_to})
+
+    def test_certificado_vencido(self):
+        employee = self._employee(date(2020, 1, 1), legajo=31)
+        old = self._sick_leave(employee, date(2026, 11, 2), date(2026, 11, 3))
+        future = self._sick_leave(employee, date(2099, 1, 5), date(2099, 1, 5))
+        self.assertTrue(old.certificate_overdue)
+        self.assertFalse(future.certificate_overdue)
+        overdue = self.env["hr.leave"].search([("certificate_overdue", "=", True), ("employee_id", "=", employee.id)])
+        self.assertEqual(overdue, old)
+        self.env["ir.attachment"].create({
+            "name": "certificado.pdf", "res_model": "hr.leave", "res_id": old.id, "raw": b"x"})
+        old.invalidate_recordset()
+        self.assertFalse(old.certificate_overdue)
+
+    def test_pasar_a_injustificada(self):
+        employee = self._employee(date(2020, 1, 1), legajo=32)
+        leave = self._sick_leave(employee, date(2026, 11, 2), date(2026, 11, 3))
+        action = leave.action_mark_unjustified()
+        falta = self.env["hr.leave"].browse(action["res_id"])
+        self.assertEqual(leave.state, "refuse")
+        self.assertEqual(falta.state, "validate")
+        self.assertTrue(falta.holiday_status_id.is_unjustified)
+        self.assertEqual((falta.request_date_from, falta.request_date_to), (date(2026, 11, 2), date(2026, 11, 3)))
+        with self.assertRaises(UserError):
+            falta.action_mark_unjustified()
+
+    def test_tope_de_dias(self):
+        employee = self._employee(date(2020, 1, 1), legajo=33)
+        self.sick.max_days = 2
+        self._sick_leave(employee, date(2026, 11, 2), date(2026, 11, 3))
+        with self.assertRaises(ValidationError):
+            self._sick_leave(employee, date(2026, 11, 9), date(2026, 11, 11))

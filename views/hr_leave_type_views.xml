@@ -9,6 +9,9 @@
                 <field name="code"/>
                 <field name="counts_as_absenteeism"/>
                 <field name="is_lct_vacation"/>
+                <field name="is_unjustified"/>
+                <field name="max_days"/>
+                <field name="certificate_deadline_hours" invisible="not support_document"/>
             </field>
         </field>
     </record>

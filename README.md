@@ -25,6 +25,15 @@ reconocerla:
 Todas las aprueba RR. HH. (*Ausencias: Oficial*) y son de todas las empresas. Se ajustan en *Ausencias ›
 Configuración › Tipos de ausencia*; una actualización del módulo no pisa los cambios.
 
+Cada tipo tiene además estos parámetros, para que RR. HH. arme sus propios tipos (por ejemplo, cada licencia
+especial):
+
+- **Tope de días** de una novedad de ese tipo (vacío: sin tope).
+- **Plazo del certificado**, en horas (48 por defecto), si el tipo pide certificado. Vencido el plazo sin
+  adjunto, la novedad muestra un aviso y aparece en el filtro *Certificado vencido*. Es sólo un aviso: RR. HH.
+  decide caso por caso, y con *Pasar a injustificada* rechaza la novedad y crea la falta por las mismas fechas.
+- **Falta injustificada**: marca el tipo que se usa para eso, acá y en el control de fichadas.
+
 Llegada tarde, salida anticipada, "no trajo tarjeta" y horas extra **no** son ausencias: salen del reloj y están
 en `hr_crucianelli_attendance`.
 
