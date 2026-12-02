@@ -22,8 +22,14 @@ reconocerla:
 | `FALTA` | Falta injustificada | Días | No | Sí |
 | `CAPAC` | Capacitación | Horas | No | No |
 
-Todas las aprueba RR. HH. (*Ausencias: Oficial*) y son de todas las empresas. Se ajustan en *Ausencias ›
-Configuración › Tipos de ausencia*; una actualización del módulo no pisa los cambios.
+Las novedades se cargan **sin validación**: quedan aprobadas al guardar. Sólo las vacaciones pasan por la
+aprobación de RR. HH. Son de todas las empresas y se ajustan en *Novedades › Configuración › Tipos de permisos*;
+una actualización del módulo no pisa los cambios.
+
+La aplicación de Odoo (*Time Off*, "Vacaciones" en castellano) se renombra a **Novedades** y separa en pantalla
+dos menús sobre el mismo modelo `hr.leave`: *Novedades* (todo menos vacaciones) y *Vacaciones* (las cargadas,
+los saldos LCT y la asignación anual). Es el mismo modelo a propósito: el control de fichadas, el ausentismo y
+la liquidación leen de un solo lugar.
 
 Cada tipo tiene además estos parámetros, para que RR. HH. arme sus propios tipos (por ejemplo, cada licencia
 especial):

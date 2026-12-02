@@ -129,19 +129,22 @@ class TestHolidays(TransactionCase):
             "name": "Enfermedad", "employee_id": employees[0].id, "holiday_status_id": self.sick.id,
             "request_date_from": date(2026, 11, 3), "request_date_to": date(2026, 11, 4),
         })
-        sick.action_approve()
+        # Las novedades se cargan sin validación: quedan aprobadas al guardar.
+        self.assertEqual(sick.state, "validate")
         # Vacaciones: no cuentan. Hace falta la asignación.
         self.Allocation._lct_generate(2026, employees[1])
         vacation = Leave.create({
             "name": "Vacaciones", "employee_id": employees[1].id, "holiday_status_id": self.vacation.id,
             "request_date_from": date(2026, 11, 2), "request_date_to": date(2026, 11, 6),
         })
+        # Las vacaciones sí pasan por la aprobación de RR. HH.
+        self.assertEqual(vacation.state, "confirm")
         vacation.action_approve()
-        # Pendiente de aprobar: no cuenta
+        # Rechazada: no cuenta
         Leave.create({
             "name": "Enfermedad", "employee_id": employees[2].id, "holiday_status_id": self.sick.id,
             "request_date_from": date(2026, 11, 5), "request_date_to": date(2026, 11, 5),
-        })
+        }).action_refuse()
         report = self.env["hr.absenteeism.report"].create({
             "date_from": date(2026, 11, 2), "date_to": date(2026, 11, 6),
             "company_ids": [(6, 0, self.company.ids)]})
@@ -185,6 +188,15 @@ class TestHolidays(TransactionCase):
         self.assertEqual((falta.request_date_from, falta.request_date_to), (date(2026, 11, 2), date(2026, 11, 3)))
         with self.assertRaises(UserError):
             falta.action_mark_unjustified()
+
+    def test_menus_de_novedades(self):
+        self.env["res.lang"]._activate_lang("es_AR")
+        root = self.env.ref("hr_holidays.menu_hr_holidays_root").with_context(lang="es_AR")
+        root.name = "Vacaciones"
+        self.env["hr.leave.type"]._rename_time_off_menus()
+        self.assertEqual(root.name, "Novedades")
+        novedades = self.env.ref("hr_crucianelli_holidays.hr_leave_action_novedades")
+        self.assertIn("is_lct_vacation", novedades.domain)
 
     def test_tope_de_dias(self):
         employee = self._employee(date(2020, 1, 1), legajo=33)

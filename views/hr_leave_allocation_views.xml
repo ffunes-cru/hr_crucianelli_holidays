@@ -58,6 +58,6 @@
     </record>
 
     <menuitem id="menu_lct_balances" action="hr_leave_allocation_action_lct"
-              parent="hr_holidays.menu_hr_holidays_management" sequence="30"
+              parent="menu_vacaciones" sequence="30"
               groups="hr_holidays.group_hr_holidays_user"/>
 </odoo>

@@ -1,7 +1,15 @@
 """@file
 Tipo de novedad: código para la liquidación, si cuenta para el ausentismo y sus parámetros (certificado, tope).
 """
-from odoo import fields, models
+from odoo import api, fields, models
+
+## Menús de Odoo que se renombran: la aplicación se llama "Vacaciones" (o "Time Off") y acá se cargan todas
+## las novedades. Sólo se pisan los nombres de origen, no uno que haya puesto RR. HH.
+CORE_MENU_NAMES = {
+    "hr_holidays.menu_hr_holidays_root": ("Novedades", {"Time Off", "Vacaciones", "Ausencias", "Tiempo personal"}),
+    "hr_holidays.menu_open_department_leave_approve": (
+        "Todas las novedades", {"Time Off", "Vacaciones", "Ausencias", "Tiempo personal"}),
+}
 
 
 class HrLeaveType(models.Model):
@@ -46,3 +54,19 @@ class HrLeaveType(models.Model):
         "(code, COALESCE(company_id, 0)) WHERE code IS NOT NULL AND code <> ''",
         "Ya hay un tipo de novedad con ese código.",
     )
+
+    @api.model
+    def _rename_time_off_menus(self):
+        """Renombra la aplicación a "Novedades" en cada idioma español instalado.
+
+        Corre en cada actualización, porque actualizar `hr_holidays` vuelve a cargar su traducción.
+        """
+        langs = [code for code, _name in self.env["res.lang"].get_installed() if code.startswith("es")]
+        for xmlid, (name, originals) in CORE_MENU_NAMES.items():
+            menu = self.env.ref(xmlid, raise_if_not_found=False)
+            if not menu:
+                continue
+            for lang in langs:
+                localized = menu.with_context(lang=lang)
+                if localized.name in originals:
+                    localized.name = name
