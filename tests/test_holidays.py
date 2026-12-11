@@ -113,7 +113,14 @@ class TestHolidays(TransactionCase):
     def test_tipos_de_novedad(self):
         types = self.env["hr.leave.type"].search([("code", "!=", False)])
         self.assertEqual(
-            set(types.mapped("code")), {"VAC", "ENF", "ART", "PERM_MED", "LIC_ESP", "SUSP", "FALTA", "CAPAC"})
+            set(types.mapped("code")), {
+                "VAC", "ENF", "ART", "PERM_MED", "LIC_ESP", "SUSP", "FALTA", "CAPAC",
+                "LIC_NAC", "LIC_MAT", "LIC_FALL", "LIC_FALL_HNO", "LIC_EXAM", "VIAJE", "HO"})
+        marriage = self.env.ref("hr_crucianelli_holidays.leave_type_licencia_matrimonio")
+        self.assertEqual((marriage.max_days, marriage.request_unit), (10, "natural_day"))
+        home_office = self.env.ref("hr_crucianelli_holidays.leave_type_home_office")
+        self.assertEqual(home_office.time_type, "other")
+        self.assertFalse(home_office.counts_as_absenteeism)
         self.assertTrue(self.sick.support_document)
         self.assertFalse(self.vacation.counts_as_absenteeism)
         with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():

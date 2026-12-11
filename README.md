@@ -21,6 +21,19 @@ reconocerla:
 | `SUSP` | Suspensión | Días | No | Sí |
 | `FALTA` | Falta injustificada | Días | No | Sí |
 | `CAPAC` | Capacitación | Horas | No | No |
+| `LIC_NAC` | Licencia por nacimiento (tope 2) | Días corridos | Sí | Sí |
+| `LIC_MAT` | Licencia por matrimonio (tope 10) | Días corridos | Sí | Sí |
+| `LIC_FALL` | Licencia por fallecimiento de cónyuge, conviviente, hijo o padre (tope 3) | Días corridos | Sí | Sí |
+| `LIC_FALL_HNO` | Licencia por fallecimiento de hermano (tope 1) | Días corridos | Sí | Sí |
+| `LIC_EXAM` | Licencia por examen (tope 2 por examen) | Días corridos | Sí | Sí |
+| `VIAJE` | Viaje de trabajo | Horas | No | No |
+| `HO` | Home Office | Horas | No | No |
+
+Las licencias `LIC_*` son las de la LCT (art. 158) con el mínimo legal de días; RR. HH. ajusta los topes si el
+convenio da más y agrega las que falten. `LIC_ESP` queda para el resto y para el histórico de la app.
+`VIAJE` y `HO` son tiempo trabajado fuera de la planta: justifican el día sin fichadas y no cuentan como
+ausencia. El *Trabajo remoto* estándar de Odoo (`hr_homeworking`) sólo muestra dónde trabaja cada uno; el
+control de fichadas no lo lee.
 
 Las novedades se cargan **sin validación**: quedan aprobadas al guardar. Sólo las vacaciones pasan por la
 aprobación de RR. HH. Son de todas las empresas y se ajustan en *Novedades › Configuración › Tipos de permisos*;
