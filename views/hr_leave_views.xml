@@ -20,6 +20,94 @@
         </field>
     </record>
 
+    <record id="hr_leave_form_novedades" model="ir.ui.view">
+        <field name="name">hr.leave.form.novedades</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form_manager"/>
+        <field name="mode">primary</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="string">Novedad</attribute>
+            </xpath>
+            <xpath expr="//group[@name='col_left']/field[@name='employee_id']" position="attributes">
+                <attribute name="string">Colaborador</attribute>
+                <attribute name="context">{'buscar_colaborador_novedades': True}</attribute>
+                <attribute name="placeholder">Buscar colaborador</attribute>
+                <attribute name="options">{'no_create': True}</attribute>
+            </xpath>
+            <field name="company_id" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+            <field name="department_id" position="attributes">
+                <attribute name="string">Sector</attribute>
+            </field>
+            <field name="holiday_status_id" position="attributes">
+                <attribute name="string">Tipo de novedad</attribute>
+                <attribute name="domain">[
+                    ('is_lct_vacation', '=', False),
+                    ('company_id', 'in', [False, employee_company_id]),
+                    '|', ('requires_allocation', '=', False),
+                    '&amp;', ('has_valid_allocation', '=', True),
+                    '|', ('allows_negative', '=', True), ('virtual_remaining_leaves', '&gt;', 0)
+                ]</attribute>
+            </field>
+            <field name="holiday_status_id" position="before">
+                <field name="employee_company_id" invisible="1"/>
+                <field name="employee_legajo" invisible="not employee_legajo"/>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="string">Observaciones</attribute>
+                <attribute name="nolabel">0</attribute>
+                <attribute name="placeholder">Detalle de la novedad</attribute>
+            </field>
+            <field name="supported_attachment_ids" position="attributes">
+                <attribute name="string">Certificado o comprobante</attribute>
+                <attribute name="nolabel">0</attribute>
+                <attribute name="invisible">not holiday_status_id</attribute>
+                <attribute name="readonly">state != 'confirm'</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_leave_list_novedades" model="ir.ui.view">
+        <field name="name">hr.leave.list.novedades</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
+        <field name="mode">primary</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="default_order">request_date_from desc, id desc</attribute>
+            </xpath>
+            <field name="employee_id" position="after">
+                <field name="employee_legajo" optional="show"/>
+            </field>
+            <field name="department_id" position="attributes">
+                <attribute name="string">Sector</attribute>
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="string">Observaciones</attribute>
+                <attribute name="optional">show</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_leave_action_novedades_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="hr_leave_list_novedades"/>
+        <field name="act_window_id" ref="hr_leave_action_novedades"/>
+    </record>
+
+    <record id="hr_leave_action_novedades_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="hr_leave_form_novedades"/>
+        <field name="act_window_id" ref="hr_leave_action_novedades"/>
+    </record>
+
     <record id="view_hr_holidays_filter" model="ir.ui.view">
         <field name="name">hr.leave.search.hr_crucianelli_holidays</field>
         <field name="model">hr.leave</field>

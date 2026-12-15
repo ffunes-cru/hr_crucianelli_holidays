@@ -56,6 +56,18 @@ especial):
 Llegada tarde, salida anticipada, "no trajo tarjeta" y horas extra **no** son ausencias: salen del reloj y están
 en `hr_crucianelli_attendance`.
 
+## Cargar una novedad
+
+Entrá en **Novedades → Novedades → Nuevo** y elegí al colaborador. RR. HH. puede buscarlo por nombre,
+legajo o DNI. Al elegirlo se completa el sector y, en una sesión multiempresa, se muestra su empresa.
+Elegí el tipo de novedad, indicá las fechas y, si el tipo es por horas, el horario desde y hasta.
+Odoo muestra la cantidad calculada según el calendario del empleado y la unidad del tipo.
+Agregá observaciones y adjuntá un certificado o comprobante si corresponde.
+
+Al guardar volvés a encontrar el registro en la planilla, que muestra primero las novedades más
+recientes. Podés consultar o adjuntar documentación después desde el registro. Las vacaciones LCT
+se cargan en **Vacaciones → Vacaciones cargadas**.
+
 ## Vacaciones LCT
 
 Días corridos que corresponden por año, según la antigüedad **al 31 de diciembre** de ese año (art. 150):

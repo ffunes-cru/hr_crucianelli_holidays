@@ -15,6 +15,14 @@ class HrLeave(models.Model):
 
     _inherit = "hr.leave"
 
+    employee_legajo = fields.Integer(related="employee_id.legajo", string="Legajo", groups="hr.group_hr_user")
+
+    @api.model
+    def default_get(self, fields_list):
+        if self.env.context.get("carga_novedades"):
+            return super(HrLeave, self.with_context(holiday_status_display_name=False)).default_get(fields_list)
+        return super().default_get(fields_list)
+
     certificate_overdue = fields.Boolean(
         string="Certificado vencido",
         compute="_compute_certificate_overdue",

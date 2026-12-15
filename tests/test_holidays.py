@@ -6,7 +6,7 @@ from datetime import date, datetime
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 TZ = "America/Argentina/Cordoba"
@@ -39,6 +39,59 @@ class TestHolidays(TransactionCase):
         return self.env["hr.employee"].create({
             "name": f"Persona {legajo or start}", "legajo": legajo, "company_id": self.company.id, "tz": TZ,
             "resource_calendar_id": self.calendar.id, "contract_date_start": start, **vals})
+
+    def test_carga_novedades_desde_planilla(self):
+        action = self.env.ref("hr_crucianelli_holidays.hr_leave_action_novedades")
+        view = self.env.ref("hr_crucianelli_holidays.hr_leave_form_novedades")
+        self.assertEqual(action.views[1], (view.id, "form"))
+        employee = self._employee(date(2024, 1, 1), legajo=8123)
+        leave = self.env["hr.leave"].with_context(carga_novedades=True, default_employee_id=False)
+        defaults = leave.default_get(["employee_id", "holiday_status_id"])
+        self.assertFalse(defaults.get("employee_id"))
+        self.assertFalse(defaults.get("holiday_status_id"))
+        with Form(leave, view=view) as form:
+            form.employee_id = employee
+            form.holiday_status_id = self.sick
+            form.request_date_from = date(2026, 12, 14)
+            form.request_date_to = date(2026, 12, 15)
+            form.name = "Observaciones de prueba"
+        novedad = form.record
+        self.assertEqual(novedad.state, "validate")
+        self.assertEqual(novedad.number_of_days, 2)
+        self.assertEqual(novedad.employee_legajo, 8123)
+        self.assertEqual(novedad.name, "Observaciones de prueba")
+
+    def test_carga_novedad_por_horas_con_comprobante(self):
+        employee = self._employee(date(2024, 1, 1))
+        view = self.env.ref("hr_crucianelli_holidays.hr_leave_form_novedades")
+        leave = self.env["hr.leave"].with_context(carga_novedades=True, default_employee_id=False)
+        attachment = self.env["ir.attachment"].create({
+            "name": "comprobante-ficticio.txt", "raw": b"Comprobante ficticio", "res_model": "hr.leave",
+        })
+        with Form(leave, view=view) as form:
+            form.employee_id = employee
+            form.holiday_status_id = self.env.ref("hr_crucianelli_holidays.leave_type_permiso_medico")
+            form.request_date_from = date(2026, 12, 16)
+            form.request_date_to = date(2026, 12, 16)
+            form.request_hour_from = 9
+            form.request_hour_to = 10.5
+            form.supported_attachment_ids.add(attachment)
+        self.assertEqual(form.record.state, "validate")
+        self.assertEqual(form.record.number_of_hours, 1.5)
+        self.assertIn(attachment, form.record.attachment_ids)
+
+    def test_busqueda_colaborador_novedades(self):
+        employee = self._employee(date(2024, 1, 1), legajo=8124, identification_id="987654321")
+        officer = new_test_user(self.env, login="oficial_carga_novedades", groups="hr_holidays.group_hr_holidays_user",
+                                company_id=self.company.id, company_ids=[(6, 0, self.company.ids)])
+        employees = self.env["hr.employee"].with_user(officer).with_context(buscar_colaborador_novedades=True)
+        self.assertIn(employee.id, dict(employees.name_search("0008124")))
+        self.assertIn(employee.id, dict(employees.name_search("987654321")))
+        self.assertIn(self.company.name, dict(employees.name_search("8124"))[employee.id])
+        self.assertNotIn(employee.id, dict(employees.with_context(buscar_colaborador_novedades=False).name_search("987654321")))
+        basic = new_test_user(self.env, login="empleado_sin_acceso_dni", groups="base.group_user",
+                              company_id=self.company.id, company_ids=[(6, 0, self.company.ids)])
+        self.assertNotIn(employee.id, dict(employees.with_user(basic).name_search("987654321")))
 
     def test_escala_por_antiguedad(self):
         cases = {
@@ -230,7 +283,6 @@ class TestHolidays(TransactionCase):
 
     def test_saldo_en_la_ficha_sin_permiso(self):
         """Quien no ve las ausencias de los demás no ve el saldo en la ficha."""
-        from odoo.tests import new_test_user  # noqa: PLC0415
         rrhh = new_test_user(self.env, login="rrhh_sin_ausencias", groups="hr.group_hr_user",
                              company_ids=[(6, 0, self.company.ids)], company_id=self.company.id)
         employee = self._employee(date(2024, 3, 1))
