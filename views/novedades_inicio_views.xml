@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_novedades_carga_inicio" model="ir.ui.view">
+        <field name="name">hr.leave.form.carga.inicio</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form_manager"/>
+        <field name="mode">primary</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_hr_leave_content')]" position="before">
+                <h1 class="h4 mb-3" invisible="id">Cargar novedad</h1>
+            </xpath>
+            <xpath expr="//group[@name='col_left']/field[@name='employee_id']" position="attributes">
+                <attribute name="string">Colaborador</attribute>
+                <attribute name="context">{'buscar_colaborador_novedades': True}</attribute>
+            </xpath>
+            <field name="department_id" position="attributes">
+                <attribute name="string">Sector</attribute>
+            </field>
+            <field name="holiday_status_id" position="before">
+                <field name="employee_company_id" invisible="1"/>
+            </field>
+            <field name="holiday_status_id" position="attributes">
+                <attribute name="string">Tipo de novedad</attribute>
+                <attribute name="domain">[
+                    ('is_lct_vacation', '=', False),
+                    ('company_id', 'in', [False, employee_company_id]),
+                    '|', ('requires_allocation', '=', False),
+                    '&amp;', ('has_valid_allocation', '=', True),
+                    '|', ('allows_negative', '=', True), ('virtual_remaining_leaves', '&gt;', 0)
+                ]</attribute>
+            </field>
+            <widget name="hr_leave_stats" position="before">
+                <widget name="hr_novedades_resumen" groups="hr.group_hr_user"/>
+            </widget>
+        </field>
+    </record>
+
+    <record id="action_novedades_carga_inicio" model="ir.actions.act_window">
+        <field name="name">Cargar novedad</field>
+        <field name="res_model">hr.leave</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_novedades_carga_inicio"/>
+        <field name="context">{
+            'default_employee_id': False, 'holiday_status_display_name': False,
+            'hide_employee_name': True, 'carga_novedades': True, 'formulario_inicio_novedades': True
+        }</field>
+    </record>
+
+    <menuitem id="menu_novedades_carga_inicio" name="Cargar novedad" parent="hr_holidays.menu_hr_holidays_root"
+              action="action_novedades_carga_inicio" sequence="0" groups="hr_holidays.group_hr_holidays_user"/>
+</odoo>

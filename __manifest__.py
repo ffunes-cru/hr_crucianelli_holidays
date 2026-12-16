@@ -10,6 +10,12 @@
         "hr_holidays_natural_period",
         "hr_crucianelli",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "hr_crucianelli_holidays/static/src/novedades_inicio/novedades_inicio.js",
+            "hr_crucianelli_holidays/static/src/novedades_inicio/novedades_inicio.xml",
+        ],
+    },
     "data": [
         "security/ir.model.access.csv",
         "data/hr_leave_type_data.xml",
@@ -17,6 +23,7 @@
         "views/menus.xml",
         "views/hr_leave_type_views.xml",
         "views/hr_leave_views.xml",
+        "views/novedades_inicio_views.xml",
         "views/hr_leave_allocation_views.xml",
         "views/hr_employee_views.xml",
         "wizard/hr_lct_vacation_wizard_views.xml",

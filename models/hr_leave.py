@@ -61,6 +61,14 @@ class HrLeave(models.Model):
                     f"'{leave.holiday_status_id.name}' admite hasta {max_days:g} días y la novedad tiene "
                     f"{leave.number_of_days:g}.")
 
+    @api.depends_context("formulario_inicio_novedades")
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        if self.env.context.get("formulario_inicio_novedades"):
+            for leave in self:
+                if not leave._origin and not leave.holiday_status_id:
+                    leave.display_name = "Cargar novedad"
+
     @api.model
     def _unjustified_type(self, company):
         """Tipo de novedad "Falta injustificada" de una empresa (propio o compartido).

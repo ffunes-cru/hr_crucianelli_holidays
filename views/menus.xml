@@ -2,6 +2,14 @@
 <!-- Novedades y vacaciones separadas en pantalla. Son el mismo modelo (hr.leave), para que el control de
      fichadas, el ausentismo y la liquidación lean de un solo lugar. -->
 <odoo>
+    <record id="action_novedades_inicio" model="ir.actions.client">
+        <field name="name">Inicio de Novedades</field>
+        <field name="tag">hr_crucianelli_holidays.novedades_inicio</field>
+    </record>
+
+    <menuitem id="menu_novedades_inicio" name="Dotación y cumpleaños" parent="hr_holidays.menu_hr_holidays_root"
+              action="action_novedades_inicio" sequence="6" groups="hr.group_hr_user"/>
+
     <record id="hr_leave_action_novedades" model="ir.actions.act_window">
         <field name="name">Novedades</field>
         <field name="res_model">hr.leave</field>

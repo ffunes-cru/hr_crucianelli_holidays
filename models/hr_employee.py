@@ -5,20 +5,67 @@ Art. 150: 14 días corridos hasta 5 años de antigüedad, 21 con más de 5, 28 c
 20. La antigüedad se mira al 31 de diciembre del año al que corresponden las vacaciones. Art. 151 y 153:
 quien no trabajó al menos la mitad de los días hábiles del año tiene 1 día cada 20 trabajados.
 """
+from calendar import isleap
 from datetime import date, timedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import AccessError
+
+from odoo.addons.hr_crucianelli.models.hr_employee import EXTERNAL_EMPLOYEE_TYPES
 
 ## (años que hay que superar, días corridos), de mayor a menor.
 LCT_SCALE = [(20, 35), (10, 28), (5, 21)]
 LCT_BASE_DAYS = 14
 LCT_DAYS_PER_VACATION_DAY = 20
+CUMPLEANOS_PROXIMOS_DIAS = 30
 
 
 class HrEmployee(models.Model):
     """Empleado con fecha de antigüedad reconocida y cálculo de vacaciones LCT."""
 
     _inherit = "hr.employee"
+
+    @api.model
+    def get_novedades_inicio(self):
+        """Devuelve la dotación y los cumpleaños de las empresas habilitadas."""
+        if not self.env.user.has_group("hr.group_hr_user"):
+            raise AccessError("El resumen de personal está disponible para Recursos Humanos.")
+
+        companies = self.env.companies.sorted(lambda company: (company.name.casefold(), company.id))
+        employees = self.with_context(active_test=True).search_fetch([
+            ("active", "=", True),
+            ("company_id", "in", companies.ids),
+            ("employee_type", "not in", EXTERNAL_EMPLOYEE_TYPES),
+        ], ["name", "company_id", "birthday"])
+        counts = dict.fromkeys(companies.ids, 0)
+        today = fields.Date.context_today(self.with_context(tz="America/Argentina/Buenos_Aires"))
+        dates = [today + timedelta(days=offset) for offset in range(CUMPLEANOS_PROXIMOS_DIAS + 1)]
+        celebrations = {(day.month, day.day): day for day in dates}
+        # Igual que en la app: el 29/2 se celebra el 28/2 cuando el año no es bisiesto.
+        february_28 = celebrations.get((2, 28))
+        if february_28 and not isleap(february_28.year):
+            celebrations[2, 29] = february_28
+
+        birthdays = []
+        for employee in employees:
+            counts[employee.company_id.id] += 1
+            birthday = employee.birthday
+            celebration = celebrations.get((birthday.month, birthday.day)) if birthday else None
+            if celebration:
+                birthdays.append({
+                    "id": employee.id,
+                    "name": employee.name,
+                    "company": employee.company_id.name,
+                    "date": celebration.isoformat(),
+                    "today": celebration == today,
+                })
+        return {
+            "companies": [{"id": company.id, "name": company.name, "count": counts[company.id]}
+                          for company in companies],
+            "total": sum(counts.values()),
+            "birthdays": sorted(birthdays, key=lambda item: (item["date"], item["name"].casefold(), item["id"])),
+            "upcoming_days": CUMPLEANOS_PROXIMOS_DIAS,
+        }
 
     seniority_date = fields.Date(
         string="Antigüedad reconocida desde", groups="hr.group_hr_user", tracking=True,

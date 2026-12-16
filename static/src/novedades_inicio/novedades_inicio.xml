@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="hr_crucianelli_holidays.NovedadesInicio">
+        <div t-att-class="props.record ? 'mb-4' : 'o_action h-100 overflow-auto'">
+            <div t-att-class="props.record ? '' : 'container py-4 py-lg-5'">
+                <header t-if="!props.record" class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <h1 class="h2 mb-0">Inicio de Novedades</h1>
+                    <button class="btn btn-primary" type="button" t-on-click="openNovedades">
+                        Ver planilla de novedades
+                    </button>
+                </header>
+                <section aria-labelledby="novedades_dotacion" t-att-class="props.record ? 'mb-4' : 'mb-5'">
+                    <h2 class="h5 mb-3" id="novedades_dotacion">Personal activo</h2>
+                    <div class="row g-3">
+                        <div t-att-class="props.record ? 'col-6' : 'col-6 col-lg-3'">
+                            <div class="card border-primary h-100">
+                                <div class="card-body">
+                                    <div class="fw-semibold">Todas las empresas</div>
+                                    <div class="fs-2 fw-bold mt-1" t-esc="dashboard.total"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div t-att-class="props.record ? 'col-6' : 'col-6 col-lg-3'"
+                             t-foreach="dashboard.companies" t-as="company" t-key="company.id">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="fw-semibold" t-esc="company.name"/>
+                                    <div class="fs-2 fw-bold mt-1" t-esc="company.count"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section aria-labelledby="novedades_cumpleanos">
+                    <h2 class="h5 mb-3" id="novedades_cumpleanos">Cumpleaños</h2>
+                    <div class="row g-3">
+                        <div t-att-class="props.record ? 'col-12' : 'col-12 col-lg-6'"
+                             t-foreach="birthdaySections" t-as="section" t-key="section.title">
+                            <div class="card">
+                                <h3 class="card-header h6 mb-0" t-esc="section.title"/>
+                                <p class="card-body text-muted mb-0" t-if="!section.people.length">No hay cumpleaños registrados.</p>
+                                <ul class="list-group list-group-flush" t-else="">
+                                    <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2"
+                                        t-foreach="section.people" t-as="person" t-key="person.id">
+                                        <div>
+                                            <div class="fw-semibold" t-esc="person.name"/>
+                                            <div class="small text-muted">
+                                                <t t-esc="person.company"/>
+                                                <t t-if="!person.today"> · <t t-esc="dateFormat.format(new Date(person.date))"/></t>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-sm btn-secondary" type="button"
+                                                t-on-click="() => this.prepareGreeting(person)">
+                                            Armar saludo
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="hr_crucianelli_holidays.SaludoCumpleanos">
+        <Dialog title="'Saludo de cumpleaños'">
+            <label for="novedades_saludo" class="form-label">Mensaje para WhatsApp</label>
+            <textarea id="novedades_saludo" class="form-control" rows="5" t-ref="message" t-model="state.message"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" type="button" t-on-click="copy" t-att-disabled="!state.message.trim()">
+                    Copiar saludo
+                </button>
+                <button class="btn btn-secondary" type="button" t-on-click="props.close">Cerrar</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
