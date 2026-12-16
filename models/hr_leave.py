@@ -15,6 +15,21 @@ class HrLeave(models.Model):
 
     _inherit = "hr.leave"
 
+    def action_edit_novelty_type(self):
+        """Abre la configuración del tipo seleccionado en la novedad."""
+        self.ensure_one()
+        self.check_access("read")
+        leave_type = self.holiday_status_id
+        leave_type.check_access("write")
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Editar tipo de novedad",
+            "res_model": "hr.leave.type",
+            "res_id": leave_type.id,
+            "views": [(self.env.ref("hr_holidays.edit_holiday_status_form").id, "form")],
+            "target": "new",
+        }
+
     certificate_overdue = fields.Boolean(
         string="Certificado vencido",
         compute="_compute_certificate_overdue",

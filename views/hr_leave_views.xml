@@ -5,7 +5,12 @@
         <field name="model">hr.leave</field>
         <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
         <field name="arch" type="xml">
+            <field name="holiday_status_id" position="attributes">
+                <attribute name="string">Tipo de novedad</attribute>
+            </field>
             <xpath expr="//header/button[@name='action_refuse']" position="after">
+                <button name="action_edit_novelty_type" type="object" string="Editar tipo de novedad"
+                        invisible="not id or not holiday_status_id" groups="hr_holidays.group_hr_holidays_manager"/>
                 <field name="certificate_overdue" invisible="1"/>
                 <button name="action_mark_unjustified" type="object" string="Pasar a injustificada"
                         invisible="not certificate_overdue or not id"
@@ -17,6 +22,22 @@
                     Venció el plazo para presentar el certificado y no hay ninguno adjunto.
                 </div>
             </xpath>
+        </field>
+    </record>
+
+    <record id="view_leave_list_type_label" model="ir.ui.view">
+        <field name="name">hr.leave.list.tipo.novedad</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="inside">
+                <button name="%(hr_leave_type_action_new_novelty)d" type="action" string="Nuevo tipo de novedad"
+                        display="always" groups="hr_holidays.group_hr_holidays_manager"
+                        invisible="not context.get('alta_tipo_novedad')"/>
+            </xpath>
+            <field name="holiday_status_id" position="attributes">
+                <attribute name="string">Tipo de novedad</attribute>
+            </field>
         </field>
     </record>
 

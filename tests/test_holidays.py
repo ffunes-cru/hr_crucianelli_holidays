@@ -5,9 +5,10 @@ from datetime import date, datetime
 
 from psycopg2 import IntegrityError
 
-from odoo.exceptions import UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import safe_eval
 
 TZ = "America/Argentina/Cordoba"
 
@@ -200,10 +201,55 @@ class TestHolidays(TransactionCase):
         self.env["res.lang"]._activate_lang("es_AR")
         root = self.env.ref("hr_holidays.menu_hr_holidays_root").with_context(lang="es_AR")
         root.name = "Vacaciones"
+        catalog = self.env.ref("hr_holidays.hr_holidays_status_menu_configuration").with_context(lang="es_AR")
+        catalog.name = "Tipos de permisos"
+        action = catalog.action.with_context(lang="es_AR")
+        action.name = "Tipos de ausencia"
         self.env["hr.leave.type"]._rename_time_off_menus()
         self.assertEqual(root.name, "Novedades")
+        self.assertEqual(catalog.name, "Tipos de novedad")
+        self.assertEqual(action.name, "Tipos de novedad")
         novedades = self.env.ref("hr_crucianelli_holidays.hr_leave_action_novedades")
         self.assertIn("is_lct_vacation", novedades.domain)
+
+    def test_editar_tipo_desde_novedad(self):
+        employee = self._employee(date(2020, 1, 1))
+        leave = self._sick_leave(employee, date(2026, 11, 2), date(2026, 11, 2))
+        manager = new_test_user(self.env, login="admin_novedades_prueba", groups="hr_holidays.group_hr_holidays_manager",
+                                company_ids=[(6, 0, self.company.ids)], company_id=self.company.id)
+        officer = new_test_user(self.env, login="oficial_novedades_prueba", groups="hr_holidays.group_hr_holidays_user",
+                                company_ids=[(6, 0, self.company.ids)], company_id=self.company.id)
+        with self.assertRaises(AccessError):
+            leave.with_user(officer).action_edit_novelty_type()
+        action = leave.with_user(manager).action_edit_novelty_type()
+        self.assertEqual(action["res_model"], "hr.leave.type")
+        self.assertEqual(action["res_id"], self.sick.id)
+        self.assertEqual(action["target"], "new")
+        self.sick.with_user(manager).name = "Tipo de novedad ficticio"
+        self.assertEqual(leave.holiday_status_id.name, "Tipo de novedad ficticio")
+
+    def test_crear_tipo_de_novedad_desde_planilla(self):
+        manager = new_test_user(self.env, login="gestiona_catalogo_prueba", groups="hr_holidays.group_hr_holidays_manager",
+                                company_ids=[(6, 0, self.company.ids)], company_id=self.company.id)
+        officer = new_test_user(self.env, login="consulta_catalogo_prueba", groups="hr_holidays.group_hr_holidays_user",
+                                company_ids=[(6, 0, self.company.ids)], company_id=self.company.id)
+        action = self.env.ref("hr_crucianelli_holidays.hr_leave_type_action_new_novelty")
+        catalog = self.env.ref("hr_holidays.open_view_holiday_status")
+        self.assertEqual(safe_eval(action.context), safe_eval(catalog.context))
+        self.assertFalse(action.res_id)
+        type_model = self.env[action.res_model].with_context(**safe_eval(action.context))
+        values = {"name": "Tipo nuevo ficticio", "request_unit": "day"}
+        with self.assertRaises(AccessError):
+            type_model.with_user(officer).create(values)
+        leave_type = type_model.with_user(manager).create(values)
+        self.assertFalse(leave_type.requires_allocation)
+        self.assertFalse(leave_type.is_lct_vacation)
+        employee = self._employee(date(2020, 1, 1))
+        leave = self.env["hr.leave"].create({
+            "employee_id": employee.id, "holiday_status_id": leave_type.id,
+            "request_date_from": date(2026, 11, 2), "request_date_to": date(2026, 11, 2),
+        })
+        self.assertEqual(leave.state, "validate")
 
     def test_tope_de_dias(self):
         employee = self._employee(date(2020, 1, 1), legajo=33)
@@ -230,7 +276,6 @@ class TestHolidays(TransactionCase):
 
     def test_saldo_en_la_ficha_sin_permiso(self):
         """Quien no ve las ausencias de los demás no ve el saldo en la ficha."""
-        from odoo.tests import new_test_user  # noqa: PLC0415
         rrhh = new_test_user(self.env, login="rrhh_sin_ausencias", groups="hr.group_hr_user",
                              company_ids=[(6, 0, self.company.ids)], company_id=self.company.id)
         employee = self._employee(date(2024, 3, 1))

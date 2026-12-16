@@ -11,6 +11,13 @@ CORE_MENU_NAMES = {
         "Todas las novedades", {"Time Off", "Vacaciones", "Ausencias", "Tiempo personal"}),
 }
 
+TYPE_CATALOG_XMLIDS = (
+    "hr_holidays.hr_holidays_status_menu_configuration",
+    "hr_holidays.open_view_holiday_status",
+)
+TYPE_CATALOG_ORIGINAL_NAMES = {"Time Off Types", "Tipos de ausencia", "Tipos de permiso",
+                               "Tipos de permisos", "Tipos de tiempo personal"}
+
 
 class HrLeaveType(models.Model):
     """Tipo de ausencia con el código que lee la liquidación."""
@@ -57,7 +64,7 @@ class HrLeaveType(models.Model):
 
     @api.model
     def _rename_time_off_menus(self):
-        """Renombra la aplicación a "Novedades" en cada idioma español instalado.
+        """Identifica la aplicación y el catálogo con la terminología de Novedades.
 
         Corre en cada actualización, porque actualizar `hr_holidays` vuelve a cargar su traducción.
         """
@@ -70,3 +77,9 @@ class HrLeaveType(models.Model):
                 localized = menu.with_context(lang=lang)
                 if localized.name in originals:
                     localized.name = name
+        for xmlid in TYPE_CATALOG_XMLIDS:
+            catalog = self.env.ref(xmlid)
+            for lang in ["en_US", *langs]:
+                localized = catalog.with_context(lang=lang)
+                if localized.name in TYPE_CATALOG_ORIGINAL_NAMES:
+                    localized.name = "Tipos de novedad"
