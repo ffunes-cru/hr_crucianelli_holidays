@@ -21,6 +21,7 @@
         "views/hr_employee_views.xml",
         "wizard/hr_lct_vacation_wizard_views.xml",
         "wizard/hr_absenteeism_report_views.xml",
+        "wizard/hr_novedades_dia_views.xml",
     ],
     "application": False,
     "installable": True,

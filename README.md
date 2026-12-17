@@ -56,6 +56,12 @@ especial):
 Llegada tarde, salida anticipada, "no trajo tarjeta" y horas extra **no** son ausencias: salen del reloj y están
 en `hr_crucianelli_attendance`.
 
+## Consultar las novedades de un día
+
+En la pestaña **Novedades por día**, elegí una fecha en el calendario. La pantalla muestra las novedades
+cuyo período incluye ese día, incluidas las vacaciones, con el estado de cada registro. La consulta respeta
+las empresas seleccionadas en Odoo y los permisos de Ausencias.
+
 ## Vacaciones LCT
 
 Días corridos que corresponden por año, según la antigüedad **al 31 de diciembre** de ese año (art. 150):

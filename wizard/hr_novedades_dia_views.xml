@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_novedades_dia_form" model="ir.ui.view">
+        <field name="name">hr.novedades.dia.form</field>
+        <field name="model">hr.novedades.dia</field>
+        <field name="arch" type="xml">
+            <form string="Novedades por día" delete="0" duplicate="0">
+                <sheet>
+                    <h1 class="h3">Novedades por día</h1>
+                    <group>
+                        <field name="fecha"/>
+                        <field name="cantidad" readonly="1"/>
+                    </group>
+                    <p class="text-muted" invisible="not fecha or cantidad">No hay novedades para esta fecha.</p>
+                    <field name="novedad_ids" nolabel="1" readonly="1" invisible="not cantidad">
+                        <list create="0" edit="0" delete="0">
+                            <field name="employee_id" string="Colaborador"/>
+                            <field name="employee_company_id" string="Empresa"/>
+                            <field name="holiday_status_id" string="Tipo de novedad"/>
+                            <field name="request_date_from" string="Desde"/>
+                            <field name="request_date_to" string="Hasta"/>
+                            <field name="duration_display" string="Duración" optional="show"/>
+                            <field name="state" widget="badge" decoration-success="state == 'validate'"
+                                   decoration-warning="state in ('confirm', 'validate1')"
+                                   decoration-danger="state == 'refuse'" decoration-muted="state == 'cancel'"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_novedades_dia" model="ir.actions.act_window">
+        <field name="name">Novedades por día</field>
+        <field name="res_model">hr.novedades.dia</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_hr_novedades_dia_form"/>
+    </record>
+
+    <menuitem id="menu_hr_novedades_dia" name="Novedades por día" parent="hr_holidays.menu_hr_holidays_root"
+              action="action_hr_novedades_dia" sequence="4" groups="hr_holidays.group_hr_holidays_responsible"/>
+</odoo>
