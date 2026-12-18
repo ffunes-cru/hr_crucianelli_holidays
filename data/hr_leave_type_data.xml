@@ -187,4 +187,16 @@
         <field name="color">11</field>
         <field name="company_id" eval="False"/>
     </record>
+    <record id="leave_type_no_ficho" model="hr.leave.type">
+        <field name="name">NO FICHÓ</field>
+        <field name="code">NO_FICHO</field>
+        <field name="sequence">16</field>
+        <field name="requires_allocation" eval="False"/>
+        <field name="request_unit">day</field>
+        <field name="leave_validation_type">no_validation</field>
+        <field name="time_type">other</field>
+        <field name="allow_request_on_top" eval="True"/>
+        <field name="counts_as_absenteeism" eval="False"/>
+        <field name="company_id" eval="False"/>
+    </record>
 </odoo>

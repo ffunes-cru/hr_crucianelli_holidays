@@ -1,7 +1,7 @@
 """@file
 Tests de vacaciones LCT (escala, proporcional, asignación anual y saldo), tipos de novedad y ausentismo.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from psycopg2 import IntegrityError
 
@@ -115,7 +115,7 @@ class TestHolidays(TransactionCase):
         self.assertEqual(
             set(types.mapped("code")), {
                 "VAC", "ENF", "ART", "PERM_MED", "LIC_ESP", "SUSP", "FALTA", "CAPAC",
-                "LIC_NAC", "LIC_MAT", "LIC_FALL", "LIC_FALL_HNO", "LIC_EXAM", "VIAJE", "HO"})
+                "LIC_NAC", "LIC_MAT", "LIC_FALL", "LIC_FALL_HNO", "LIC_EXAM", "VIAJE", "HO", "NO_FICHO"})
         marriage = self.env.ref("hr_crucianelli_holidays.leave_type_licencia_matrimonio")
         self.assertEqual((marriage.max_days, marriage.request_unit), (10, "natural_day"))
         home_office = self.env.ref("hr_crucianelli_holidays.leave_type_home_office")
@@ -125,6 +125,29 @@ class TestHolidays(TransactionCase):
         self.assertFalse(self.vacation.counts_as_absenteeism)
         with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.env.cr.savepoint():
             self.env["hr.leave.type"].create({"name": "Otra", "code": "ENF", "company_id": False})
+
+    def test_no_ficho_conserva_el_turno(self):
+        employee = self._employee(date(2020, 1, 1), legajo=823)
+        day = date(2026, 11, 2)
+        start = datetime(2026, 11, 2, tzinfo=timezone.utc)
+        stop = datetime(2026, 11, 3, tzinfo=timezone.utc)
+        expected = list(employee._get_expected_attendances(start, stop))
+        self.assertTrue(expected)
+        leave_type = self.env.ref("hr_crucianelli_holidays.leave_type_no_ficho")
+        self.assertEqual(leave_type.name, "NO FICHÓ")
+        self.assertFalse(leave_type.counts_as_absenteeism)
+        self.assertFalse(leave_type.unpaid)
+        self.assertFalse(leave_type.company_id)
+        notice = self.env["hr.leave"].create({
+            "employee_id": employee.id, "holiday_status_id": leave_type.id,
+            "request_date_from": day, "request_date_to": day,
+        })
+        self.assertEqual(notice.state, "validate")
+        self.assertEqual(list(employee._get_expected_attendances(start, stop)), expected)
+        self.assertEqual(self.env["hr.leave"].create({
+            "employee_id": employee.id, "holiday_status_id": self.sick.id,
+            "request_date_from": day, "request_date_to": day,
+        }).state, "validate")
 
     def test_ausentismo(self):
         employees = self.env["hr.employee"]

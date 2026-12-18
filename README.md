@@ -56,6 +56,10 @@ especial):
 Llegada tarde, salida anticipada, "no trajo tarjeta" y horas extra **no** son ausencias: salen del reloj y están
 en `hr_crucianelli_attendance`.
 
+Para dejar constancia de una fichada omitida, elegí **NO FICHÓ** al cargar la novedad del día.
+El registro conserva el turno esperado y queda fuera del indicador de ausentismo. La corrección de
+las fichadas se hace desde Asistencias.
+
 ## Vacaciones LCT
 
 Días corridos que corresponden por año, según la antigüedad **al 31 de diciembre** de ese año (art. 150):
