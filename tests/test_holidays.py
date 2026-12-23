@@ -234,6 +234,49 @@ class TestHolidays(TransactionCase):
             "name": "Gripe", "employee_id": employee.id, "holiday_status_id": self.sick.id,
             "request_date_from": day_from, "request_date_to": day_to})
 
+    def test_novedades_por_dia(self):
+        employee = self._employee(date(2020, 1, 1), legajo=811)
+        other_employee = self._employee(date(2020, 1, 1), legajo=812)
+        first = date(2026, 11, 2)
+        last = date(2026, 11, 4)
+        illness = self._sick_leave(employee, first, last)
+        refused = self._sick_leave(other_employee, last, last)
+        refused.action_refuse()
+        self.Allocation._lct_generate(2026, other_employee)
+        vacation = self.env["hr.leave"].with_context(leave_skip_date_check=True).create({
+            "employee_id": other_employee.id, "holiday_status_id": self.vacation.id,
+            "request_date_from": date(2026, 11, 5), "request_date_to": date(2026, 11, 6),
+        })
+        wizard = self.env["hr.novedades.dia"].new({"fecha": first})
+        self.assertEqual(wizard.novedad_ids._origin, illness)
+        wizard.fecha = last
+        self.assertEqual(wizard.novedad_ids._origin, illness)
+        self.assertEqual(wizard.cantidad, 1)
+        wizard.incluir_cerradas = True
+        self.assertEqual(set(wizard.novedad_ids._origin), {illness, refused})
+        self.assertEqual(wizard.cantidad, 2)
+        wizard.fecha = date(2026, 11, 5)
+        self.assertEqual(wizard.novedad_ids._origin, vacation)
+        wizard.fecha = date(2026, 11, 7)
+        self.assertFalse(wizard.novedad_ids)
+        self.assertEqual(wizard.cantidad, 0)
+
+        por_dia = wizard.with_context(consulta_solo_vacaciones=True)
+        por_dia.fecha = last
+        self.assertFalse(por_dia.novedad_ids)
+        por_dia.fecha = date(2026, 11, 6)
+        self.assertEqual(por_dia.novedad_ids._origin, vacation)
+        self.assertEqual(por_dia.cantidad, 1)
+        duplicate = self.env["hr.leave"].with_context(leave_skip_date_check=True).create({
+            "employee_id": other_employee.id, "holiday_status_id": self.vacation.id,
+            "request_date_from": por_dia.fecha, "request_date_to": por_dia.fecha,
+        })
+        duplicate.action_approve()
+        por_dia.fecha = date(2026, 11, 5)
+        por_dia.fecha = date(2026, 11, 6)
+        self.assertEqual(por_dia.novedad_ids._origin, duplicate)
+        self.assertEqual(por_dia.cantidad, 1)
+
     def test_certificado_vencido(self):
         employee = self._employee(date(2020, 1, 1), legajo=31)
         old = self._sick_leave(employee, date(2026, 11, 2), date(2026, 11, 3))

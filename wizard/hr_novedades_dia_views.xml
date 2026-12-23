@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_novedades_dia_form" model="ir.ui.view">
+        <field name="name">hr.novedades.dia.form</field>
+        <field name="model">hr.novedades.dia</field>
+        <field name="arch" type="xml">
+            <form string="Novedades por día" delete="0" duplicate="0">
+                <sheet>
+                    <h1 class="h3" invisible="context.get('consulta_solo_vacaciones')">Novedades por día</h1>
+                    <h1 class="h3" invisible="not context.get('consulta_solo_vacaciones')">Vacaciones por día</h1>
+                    <group>
+                        <field name="fecha"/>
+                        <field name="incluir_cerradas" invisible="context.get('consulta_solo_vacaciones')"/>
+                        <field name="cantidad" readonly="1" invisible="context.get('consulta_solo_vacaciones')"/>
+                        <field name="cantidad" string="Personas de vacaciones" readonly="1"
+                               invisible="not context.get('consulta_solo_vacaciones')"/>
+                    </group>
+                    <p class="text-muted" invisible="not fecha or cantidad or context.get('consulta_solo_vacaciones')">
+                        No hay novedades para esta fecha.
+                    </p>
+                    <p class="text-muted" invisible="not fecha or cantidad or not context.get('consulta_solo_vacaciones')">
+                        No hay vacaciones registradas para esta fecha.
+                    </p>
+                    <field name="novedad_ids" nolabel="1" readonly="1" invisible="not cantidad">
+                        <list create="0" edit="0" delete="0">
+                            <field name="employee_id" string="Colaborador"/>
+                            <field name="employee_company_id" string="Empresa"/>
+                            <field name="holiday_status_id" string="Tipo de novedad"
+                                   column_invisible="context.get('consulta_solo_vacaciones')"/>
+                            <field name="request_date_from" string="Desde"/>
+                            <field name="request_date_to" string="Hasta"/>
+                            <field name="duration_display" string="Duración" optional="show"/>
+                            <field name="state" widget="badge" decoration-success="state == 'validate'"
+                                   decoration-warning="state in ('confirm', 'validate1')"
+                                   decoration-danger="state == 'refuse'" decoration-muted="state == 'cancel'"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_vacaciones_dia" model="ir.actions.act_window">
+        <field name="name">Vacaciones por día</field>
+        <field name="res_model">hr.novedades.dia</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_hr_novedades_dia_form"/>
+        <field name="context">{'consulta_solo_vacaciones': True}</field>
+    </record>
+
+    <record id="action_hr_novedades_dia" model="ir.actions.act_window">
+        <field name="name">Novedades por día</field>
+        <field name="res_model">hr.novedades.dia</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_hr_novedades_dia_form"/>
+    </record>
+
+    <record id="hr_holidays.menu_hr_holidays_report" model="ir.ui.menu">
+        <field name="sequence">40</field>
+    </record>
+    <record id="hr_holidays.menu_hr_holidays_configuration" model="ir.ui.menu">
+        <field name="sequence">50</field>
+    </record>
+    <menuitem id="menu_hr_novedades_dia" name="Novedades por día" parent="hr_holidays.menu_hr_holidays_root"
+              action="action_hr_novedades_dia" sequence="4" groups="hr_holidays.group_hr_holidays_responsible"/>
+    <menuitem id="menu_hr_vacaciones_dia" name="Vacaciones por día" parent="menu_vacaciones"
+              action="action_hr_vacaciones_dia" sequence="11" groups="hr_holidays.group_hr_holidays_responsible"/>
+</odoo>

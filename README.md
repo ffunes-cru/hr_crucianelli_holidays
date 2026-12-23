@@ -56,6 +56,15 @@ especial):
 Llegada tarde, salida anticipada, "no trajo tarjeta" y horas extra **no** son ausencias: salen del reloj y están
 en `hr_crucianelli_attendance`.
 
+## Consultar las novedades de un día
+
+En la pestaña **Novedades por día**, elegí una fecha en el calendario. La pantalla muestra las novedades
+cuyo período incluye ese día, incluidas las vacaciones, con el estado de cada registro. Marcá
+**Incluir rechazadas y canceladas** para sumarlas al listado y al total. La consulta respeta las
+empresas seleccionadas en Odoo y los permisos de Ausencias.
+
+En **Vacaciones → Vacaciones por día**, la consulta abre en la fecha de hoy. Elegí otro día
+en el calendario para ver quién figura de vacaciones en esa fecha. Cada persona aparece una vez.
 ## Cargar una novedad
 
 Entrá en **Novedades → Novedades → Nuevo** y elegí al colaborador. RR. HH. puede buscarlo por nombre,
