@@ -64,7 +64,7 @@ cuyo período incluye ese día, incluidas las vacaciones, con el estado de cada 
 empresas seleccionadas en Odoo y los permisos de Ausencias.
 
 En **Vacaciones → Vacaciones por día**, la consulta abre en la fecha de hoy. Elegí otro día
-en el calendario para ver quién figura de vacaciones en esa fecha. Cada persona aparece una vez.
+en el calendario para ver quién figura de vacaciones en esa fecha.
 ## Cargar una novedad
 
 Entrá en **Novedades → Novedades → Nuevo** y elegí al colaborador. RR. HH. puede buscarlo por nombre,

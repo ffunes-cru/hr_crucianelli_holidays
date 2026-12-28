@@ -34,12 +34,5 @@ class HrNovedadesDia(models.TransientModel):
                 if solo_vacaciones or not wizard.incluir_cerradas:
                     domain.append(("state", "in", ("confirm", "validate1", "validate")))
                 novedades = Leave.search(domain, order="employee_company_id, employee_id, request_date_from, id")
-                if solo_vacaciones:
-                    por_persona = {}
-                    for novedad in novedades:
-                        actual = por_persona.get(novedad.employee_id.id)
-                        if not actual or (actual.state != "validate" and novedad.state == "validate"):
-                            por_persona[novedad.employee_id.id] = novedad
-                    novedades = Leave.browse([novedad.id for novedad in por_persona.values()])
             wizard.novedad_ids = novedades
             wizard.cantidad = len(novedades)

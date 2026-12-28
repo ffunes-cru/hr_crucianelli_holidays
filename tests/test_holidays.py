@@ -267,15 +267,6 @@ class TestHolidays(TransactionCase):
         por_dia.fecha = date(2026, 11, 6)
         self.assertEqual(por_dia.novedad_ids._origin, vacation)
         self.assertEqual(por_dia.cantidad, 1)
-        duplicate = self.env["hr.leave"].with_context(leave_skip_date_check=True).create({
-            "employee_id": other_employee.id, "holiday_status_id": self.vacation.id,
-            "request_date_from": por_dia.fecha, "request_date_to": por_dia.fecha,
-        })
-        duplicate.action_approve()
-        por_dia.fecha = date(2026, 11, 5)
-        por_dia.fecha = date(2026, 11, 6)
-        self.assertEqual(por_dia.novedad_ids._origin, duplicate)
-        self.assertEqual(por_dia.cantidad, 1)
 
     def test_certificado_vencido(self):
         employee = self._employee(date(2020, 1, 1), legajo=31)
