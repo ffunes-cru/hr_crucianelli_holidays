@@ -8,6 +8,8 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 ## Estados en los que una novedad está vigente (ni rechazada ni cancelada).
 ACTIVE_STATES = ("confirm", "validate1", "validate")
+## Anticipación mínima del aviso de vacaciones (art. 154 LCT).
+VACATION_NOTICE_DAYS = 45
 
 
 class HrLeave(models.Model):
@@ -16,6 +18,58 @@ class HrLeave(models.Model):
     _inherit = "hr.leave"
 
     employee_legajo = fields.Integer(related="employee_id.legajo", string="Legajo", groups="hr.group_hr_user")
+
+    vacation_notice_date = fields.Date(
+        string="Avisado el", tracking=True, copy=False,
+        help="Día en que se le avisó a la persona la fecha de estas vacaciones.")
+    vacation_notice_deadline = fields.Date(
+        string="Avisar hasta", compute="_compute_vacation_notice", store=True,
+        help="Último día para avisar con 45 días de anticipación (art. 154 LCT).")
+    vacation_notice_days = fields.Integer(
+        string="Anticipación (días)", compute="_compute_vacation_notice", store=True, aggregator="min")
+    vacation_notice_state = fields.Selection(
+        [("missing", "Sin aviso"), ("late", "Menos de 45 días"), ("ok", "En término")],
+        string="Aviso", compute="_compute_vacation_notice", store=True)
+
+    @api.depends("vacation_notice_date", "request_date_from", "holiday_status_id.is_lct_vacation")
+    def _compute_vacation_notice(self):
+        """Compara el día del aviso con el primer día de las vacaciones. En otras novedades no hay aviso."""
+        for leave in self:
+            start, notice = leave.request_date_from, leave.vacation_notice_date
+            is_vacation = leave.holiday_status_id.is_lct_vacation and start
+            leave.vacation_notice_deadline = is_vacation and start - timedelta(days=VACATION_NOTICE_DAYS)
+            leave.vacation_notice_days = (start - notice).days if is_vacation and notice else 0
+            if not is_vacation:
+                leave.vacation_notice_state = False
+            elif not notice:
+                leave.vacation_notice_state = "missing"
+            else:
+                leave.vacation_notice_state = (
+                    "ok" if leave.vacation_notice_days >= VACATION_NOTICE_DAYS else "late")
+
+    def _reset_vacation_notice(self, vals):
+        """Si cambia el primer día, el aviso que se dio era por otra fecha: se borra y queda en el historial.
+
+        @param vals Valores que se van a escribir.
+        """
+        if "request_date_from" not in vals or "vacation_notice_date" in vals:
+            return
+        start = fields.Date.to_date(vals["request_date_from"])
+        for leave in self.filtered(lambda l: l.vacation_notice_date and l.request_date_from != start):
+            leave.message_post(body=self.env._(
+                "Cambió el primer día: el aviso del %(aviso)s era por el %(inicio)s. Hay que avisar de nuevo.",
+                aviso=leave.vacation_notice_date.strftime("%d/%m/%Y"),
+                inicio=leave.request_date_from.strftime("%d/%m/%Y")))
+            leave.vacation_notice_date = False
+
+    def _check_vacation_notice_access(self, vals_list):
+        """@param vals_list Valores que se van a guardar.
+        @throws AccessError Si carga el aviso alguien que no es oficial de Ausencias.
+        """
+        if self.env.su or self.env.user.has_group("hr_holidays.group_hr_holidays_user"):
+            return
+        if any("vacation_notice_date" in vals for vals in vals_list):
+            raise AccessError(self.env._("El aviso de vacaciones lo registra RR. HH."))
 
     @api.model
     def default_get(self, fields_list):
@@ -29,13 +83,16 @@ class HrLeave(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Controla quién carga vacaciones."""
+        """Controla quién carga vacaciones y su aviso."""
+        self._check_vacation_notice_access(vals_list)
         leaves = super().create(vals_list)
         leaves._check_lct_vacation_access()
         return leaves
 
     def write(self, vals):
-        """Controla quién pasa una novedad a vacaciones."""
+        """Controla quién pasa una novedad a vacaciones y quién registra el aviso, que vale para una fecha."""
+        self._check_vacation_notice_access([vals])
+        self._reset_vacation_notice(vals)
         result = super().write(vals)
         if "holiday_status_id" in vals:
             self._check_lct_vacation_access()

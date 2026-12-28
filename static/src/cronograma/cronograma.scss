@@ -1,0 +1,80 @@
+// Cronograma de vacaciones. Los colores salen de las variables del tema, para que también anden en modo oscuro.
+.o_content.o_cronograma {
+    display: flex;
+    flex-direction: column;
+    // Se desplaza la grilla, no la pantalla: si no, los días no quedan a la vista
+    overflow: hidden;
+}
+
+.o_cronograma_filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.o_cronograma_titulo::first-letter {
+    text-transform: uppercase;
+}
+
+.o_cronograma_leyenda {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_cronograma_muestra {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: $border-radius-sm;
+}
+
+.o_cronograma_scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.o_cronograma_tabla {
+    border-collapse: separate;
+    border-spacing: 0;
+
+    th,
+    td {
+        min-width: 1.75rem;
+        height: 1.75rem;
+        border-bottom: 1px solid $border-color;
+        text-align: center;
+    }
+
+    thead {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    .o_cronograma_persona {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 16rem;
+        padding: 0 0.75rem;
+        text-align: left;
+        white-space: nowrap;
+    }
+}
+
+.o_cronograma_finde {
+    background: rgba($secondary, 0.15);
+}
+
+.o_cronograma_dia {
+    cursor: pointer;
+}
+
+@each $aviso, $color in (ok: $success, late: $warning, missing: $info) {
+    .o_cronograma_aviso_#{$aviso} {
+        background: rgba($color, 0.6);
+    }
+}

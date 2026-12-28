@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hr_crucianelli_holidays.CronogramaVacaciones">
+        <div class="o_action">
+        <Layout display="display" className="'o_cronograma'">
+            <div class="o_cronograma_filtros p-3 border-bottom">
+                <div class="btn-group">
+                    <button class="btn btn-secondary" title="Anterior" t-on-click="() => this.move(-1)">
+                        <i class="fa fa-chevron-left"/></button>
+                    <button class="btn btn-secondary" t-on-click="today">Hoy</button>
+                    <button class="btn btn-secondary o_cronograma_siguiente" title="Siguiente"
+                            t-on-click="() => this.move(1)"><i class="fa fa-chevron-right"/></button>
+                </div>
+                <h3 class="o_cronograma_titulo mb-0" t-esc="title"/>
+                <select name="months" class="form-select w-auto" t-on-change="onMonths">
+                    <option value="1">1 mes</option>
+                    <option value="3">3 meses</option>
+                </select>
+                <select name="department" class="form-select w-auto" t-on-change="onDepartment">
+                    <option value="">Todos los sectores</option>
+                    <option t-foreach="state.departments" t-as="o" t-key="o.id" t-att-value="o.id" t-esc="o.name"/>
+                </select>
+                <span class="o_cronograma_leyenda"><i class="o_cronograma_muestra o_cronograma_aviso_ok"/>Avisado en término</span>
+                <span class="o_cronograma_leyenda"><i class="o_cronograma_muestra o_cronograma_aviso_late"/>Con menos de 45 días</span>
+                <span class="o_cronograma_leyenda"><i class="o_cronograma_muestra o_cronograma_aviso_missing"/>Sin aviso</span>
+            </div>
+            <div t-if="!state.sectors.length" class="p-4 text-muted">No hay vacaciones cargadas en este período.</div>
+            <div t-else="" class="o_cronograma_scroll">
+                <table class="o_cronograma_tabla">
+                    <thead>
+                        <tr t-if="state.months > 1">
+                            <th class="o_cronograma_persona bg-view"/>
+                            <th t-foreach="monthHeaders" t-as="month" t-key="month.key" t-att-colspan="month.span"
+                                class="bg-view" t-esc="month.name"/>
+                        </tr>
+                        <tr>
+                            <th class="o_cronograma_persona bg-view">Persona</th>
+                            <th t-foreach="state.days" t-as="day" t-key="day.date" class="bg-view"
+                                t-att-class="{'text-muted': day.weekend}" t-esc="dayNumber(day)"/>
+                        </tr>
+                    </thead>
+                    <tbody t-foreach="state.sectors" t-as="sector" t-key="sector.id">
+                        <tr class="o_cronograma_sector">
+                            <th class="o_cronograma_persona bg-100">
+                                <t t-esc="sector.name"/>
+                                <small class="text-muted ms-1">(<t t-esc="sector.headcount"/> personas)</small>
+                            </th>
+                            <td t-foreach="state.days" t-as="day" t-key="day.date" class="bg-100"
+                                title="Personas de vacaciones ese día" t-esc="sector.away[day_index] or ''"/>
+                        </tr>
+                        <tr t-foreach="sector.people" t-as="person" t-key="person.id">
+                            <th class="o_cronograma_persona bg-view">
+                                <t t-esc="person.name"/>
+                                <small t-if="person.legajo" class="text-muted ms-1" t-esc="person.legajo"/>
+                            </th>
+                            <td t-foreach="state.days" t-as="day" t-key="day.date" t-att-class="cellClass(person, day)"
+                                t-att-title="cellTitle(person, day)" t-on-click="() => this.open(person, day)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </Layout>
+        </div>
+    </t>
+</templates>

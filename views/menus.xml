@@ -38,5 +38,12 @@
     <menuitem id="menu_vacaciones_leaves" name="Vacaciones cargadas" parent="menu_vacaciones"
               action="hr_leave_action_vacaciones" sequence="10"/>
 
+    <record id="hr_vacation_schedule_action" model="ir.actions.client">
+        <field name="name">Cronograma de vacaciones</field>
+        <field name="tag">hr_crucianelli_holidays.cronograma</field>
+    </record>
+    <menuitem id="menu_vacaciones_cronograma" name="Cronograma por sector" parent="menu_vacaciones"
+              action="hr_vacation_schedule_action" sequence="15"/>
+
     <function model="hr.leave.type" name="_rename_time_off_menus"/>
 </odoo>
