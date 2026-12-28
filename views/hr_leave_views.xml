@@ -29,6 +29,21 @@
         <field name="arch" type="xml">
             <xpath expr="//form" position="attributes">
                 <attribute name="string">Novedad</attribute>
+                <attribute name="js_class">hr_novedad_form</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_save_and_new" type="object" string="Guardar y nuevo" class="oe_highlight"
+                        invisible="id"/>
+            </xpath>
+            <!-- Quedan aprobadas al guardar: RR. HH. corrige fechas y horas sin volver atrás la aprobación -->
+            <xpath expr="//field[@name='request_date_from']" position="attributes">
+                <attribute name="readonly">state in ('cancel', 'refuse')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='request_hour_from']" position="attributes">
+                <attribute name="readonly">state in ('cancel', 'refuse')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='request_hour_to']" position="attributes">
+                <attribute name="readonly">state in ('cancel', 'refuse')</attribute>
             </xpath>
             <xpath expr="//group[@name='col_left']/field[@name='employee_id']" position="attributes">
                 <attribute name="string">Colaborador</attribute>
@@ -54,11 +69,12 @@
             </field>
             <field name="holiday_status_id" position="before">
                 <field name="employee_company_id" invisible="1"/>
-                <field name="employee_legajo" invisible="not employee_legajo"/>
+                <field name="employee_legajo" invisible="not employee_legajo" options="{'enable_formatting': False}"/>
             </field>
             <field name="name" position="attributes">
                 <attribute name="string">Observaciones</attribute>
                 <attribute name="nolabel">0</attribute>
+                <attribute name="readonly">state in ('cancel', 'refuse')</attribute>
                 <attribute name="placeholder">Detalle de la novedad</attribute>
             </field>
             <field name="supported_attachment_ids" position="attributes">
@@ -66,6 +82,28 @@
                 <attribute name="nolabel">0</attribute>
                 <attribute name="invisible">not holiday_status_id</attribute>
                 <attribute name="readonly">state != 'confirm'</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_leave_form_vacaciones" model="ir.ui.view">
+        <field name="name">hr.leave.form.vacaciones</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_leave_form_novedades"/>
+        <field name="mode">primary</field>
+        <field name="priority">31</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="string">Vacaciones</attribute>
+            </xpath>
+            <field name="holiday_status_id" position="attributes">
+                <attribute name="domain">[
+                    ('is_lct_vacation', '=', True),
+                    ('company_id', 'in', [False, employee_company_id])
+                ]</attribute>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="placeholder">Detalle de las vacaciones</attribute>
             </field>
         </field>
     </record>
@@ -106,6 +144,20 @@
         <field name="view_mode">form</field>
         <field name="view_id" ref="hr_leave_form_novedades"/>
         <field name="act_window_id" ref="hr_leave_action_novedades"/>
+    </record>
+
+    <record id="hr_leave_action_vacaciones_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="hr_leave_list_novedades"/>
+        <field name="act_window_id" ref="hr_leave_action_vacaciones"/>
+    </record>
+
+    <record id="hr_leave_action_vacaciones_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="hr_leave_form_vacaciones"/>
+        <field name="act_window_id" ref="hr_leave_action_vacaciones"/>
     </record>
 
     <record id="view_hr_holidays_filter" model="ir.ui.view">
