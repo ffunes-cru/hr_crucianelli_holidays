@@ -53,7 +53,7 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Todavía no hay vacaciones asignadas</p>
             <p>Se asignan solas desde el 1/10 de cada año, según la antigüedad al 31/12. También se
-               pueden asignar con "Asignar vacaciones LCT".</p>
+               pueden asignar con "Asignar vacaciones de un año".</p>
         </field>
     </record>
 

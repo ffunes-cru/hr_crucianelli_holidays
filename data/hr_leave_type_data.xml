@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tipos de novedad de la app de Gestión de Personas. Las que salen del reloj (llegada tarde, salida
      anticipada, sin tarjeta, horas extra) no están acá: van en Asistencias.
-     Son de todas las empresas (sin company_id). Se cargan sin validación: quedan aprobadas al guardar. Sólo las
-     vacaciones pasan por la aprobación de RR. HH. noupdate: RR. HH. los ajusta sin que una actualización los pise. -->
+     Son de todas las empresas (sin company_id). Se cargan sin validación: quedan aprobadas al guardar. Las
+     vacaciones también, pero sólo las carga RR. HH. (hr.leave._check_lct_vacation_access). noupdate: RR. HH. los ajusta sin que una actualización los pise. -->
 <odoo noupdate="1">
     <record id="leave_type_vacaciones_lct" model="hr.leave.type">
         <field name="name">Vacaciones LCT</field>
@@ -13,7 +13,7 @@
         <field name="requires_allocation" eval="True"/>
         <field name="employee_requests" eval="False"/>
         <field name="request_unit">natural_day</field>
-        <field name="leave_validation_type">hr</field>
+        <field name="leave_validation_type">no_validation</field>
         <field name="allocation_validation_type">hr</field>
         <field name="color">3</field>
         <field name="company_id" eval="False"/>

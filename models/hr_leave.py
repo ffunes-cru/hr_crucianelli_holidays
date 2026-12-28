@@ -4,7 +4,7 @@ Novedad con el aviso de certificado vencido y el pase a falta injustificada.
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 ## Estados en los que una novedad está vigente (ni rechazada ni cancelada).
 ACTIVE_STATES = ("confirm", "validate1", "validate")
@@ -20,9 +20,50 @@ class HrLeave(models.Model):
     @api.model
     def default_get(self, fields_list):
         """Evita que el formulario dedicado preseleccione un tipo mediante la clave del estándar."""
-        if self.env.context.get("carga_novedades"):
-            return super(HrLeave, self.with_context(holiday_status_display_name=False)).default_get(fields_list)
-        return super().default_get(fields_list)
+        if not self.env.context.get("carga_novedades"):
+            return super().default_get(fields_list)
+        defaults = super(HrLeave, self.with_context(holiday_status_display_name=False)).default_get(fields_list)
+        if self.env.context.get("carga_vacaciones") and "holiday_status_id" in fields_list:
+            defaults["holiday_status_id"] = self.env["hr.leave.allocation"]._lct_vacation_type(self.env.company).id
+        return defaults
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Controla quién carga vacaciones."""
+        leaves = super().create(vals_list)
+        leaves._check_lct_vacation_access()
+        return leaves
+
+    def write(self, vals):
+        """Controla quién pasa una novedad a vacaciones."""
+        result = super().write(vals)
+        if "holiday_status_id" in vals:
+            self._check_lct_vacation_access()
+        return result
+
+    def _check_lct_vacation_access(self):
+        """Las vacaciones LCT las carga RR. HH.: como quedan aprobadas al guardar, el empleado no se las asigna.
+
+        @throws AccessError El usuario no es oficial de Ausencias.
+        """
+        if self.env.su or self.env.user.has_group("hr_holidays.group_hr_holidays_user"):
+            return
+        if any(leave.holiday_status_id.is_lct_vacation for leave in self):
+            raise AccessError("Las vacaciones las carga RR. HH.")
+
+    @api.constrains("date_from", "date_to", "employee_id")
+    def _check_date_state(self):
+        """El estándar no deja mover una ausencia aprobada. Lo que se aprueba solo al guardar, RR. HH. lo corrige
+        sin volver atrás la aprobación; el estándar ya actualiza el saldo y el calendario."""
+        editable = self.browse()
+        if self.env.su or self.env.user.has_group("hr_holidays.group_hr_holidays_user"):
+            editable = self.filtered(lambda leave: leave.validation_type == "no_validation")
+        return super(HrLeave, self - editable)._check_date_state()
+
+    def action_save_and_new(self):
+        """Botón "Guardar y nuevo". Lo resuelve el formulario (`static/src/guardar_y_nuevo.js`) sin llamar acá;
+        el método existe porque la vista exige que el botón tenga uno."""
+        return True
 
     certificate_overdue = fields.Boolean(
         string="Certificado vencido",

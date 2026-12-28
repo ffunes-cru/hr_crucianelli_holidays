@@ -207,9 +207,7 @@ class TestHolidays(TransactionCase):
             "name": "Vacaciones", "employee_id": employees[1].id, "holiday_status_id": self.vacation.id,
             "request_date_from": date(2026, 11, 2), "request_date_to": date(2026, 11, 6),
         })
-        # Las vacaciones sí pasan por la aprobación de RR. HH.
-        self.assertEqual(vacation.state, "confirm")
-        vacation.action_approve()
+        self.assertEqual(vacation.state, "validate")
         # Rechazada: no cuenta
         Leave.create({
             "name": "Enfermedad", "employee_id": employees[2].id, "holiday_status_id": self.sick.id,

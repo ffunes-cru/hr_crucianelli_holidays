@@ -29,7 +29,18 @@
         <field name="target">new</field>
     </record>
 
-    <menuitem id="menu_lct_generate" action="hr_lct_vacation_wizard_action"
-              parent="menu_vacaciones" sequence="31"
-              groups="hr_holidays.group_hr_holidays_user"/>
+    <!-- No es del trabajo diario: se abre desde la pantalla de saldos, no desde el menú -->
+    <record id="hr_leave_allocation_view_list_lct_generate" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.list.lct.generate</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="inherit_id" ref="hr_leave_allocation_view_list_lct"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="%(hr_lct_vacation_wizard_action)d" type="action" display="always"
+                            string="Asignar vacaciones de un año" groups="hr_holidays.group_hr_holidays_user"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
 </odoo>

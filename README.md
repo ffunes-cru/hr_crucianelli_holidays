@@ -35,8 +35,9 @@ convenio da más y agrega las que falten. `LIC_ESP` queda para el resto y para e
 ausencia. El *Trabajo remoto* estándar de Odoo (`hr_homeworking`) sólo muestra dónde trabaja cada uno; el
 control de fichadas no lo lee.
 
-Las novedades se cargan **sin validación**: quedan aprobadas al guardar. Sólo las vacaciones pasan por la
-aprobación de RR. HH. Son de todas las empresas y se ajustan en *Novedades › Configuración › Tipos de permisos*;
+Novedades y vacaciones se cargan **sin validación**: quedan aprobadas al guardar, y RR. HH. corrige las fechas
+después sin volver a aprobar. Las vacaciones sólo las carga RR. HH. (*Ausencias: Oficial*): el empleado no las pide
+y el servidor rechaza que se las cargue. Son de todas las empresas y se ajustan en *Novedades › Configuración › Tipos de permisos*;
 una actualización del módulo no pisa los cambios.
 
 La aplicación de Odoo (*Time Off*, "Vacaciones" en castellano) se renombra a **Novedades** y separa en pantalla
@@ -73,6 +74,8 @@ Elegí el tipo de novedad, indicá las fechas y, si el tipo es por horas, el hor
 Odoo muestra la cantidad calculada según el calendario del empleado y la unidad del tipo.
 Agregá observaciones y adjuntá un certificado o comprobante si corresponde.
 
+Para cargar varias seguidas usá **Guardar y nuevo**: guarda la novedad y deja el formulario vacío.
+
 Al guardar volvés a encontrar el registro en la planilla, que muestra primero las novedades más
 recientes. Podés consultar o adjuntar documentación después desde el registro. Las vacaciones LCT
 se cargan en **Vacaciones → Vacaciones cargadas**.
@@ -93,8 +96,9 @@ Días corridos que corresponden por año, según la antigüedad **al 31 de dicie
 - **Antigüedad:** se cuenta desde *Antigüedad reconocida desde* (ficha del empleado) y, si está vacía, desde la
   fecha de ingreso del contrato.
 - **Asignación:** una por persona y por año, sobre el tipo *Vacaciones LCT*, válida desde el 1/10. Una tarea
-  diaria la crea desde esa fecha para quien le falte; *Ausencias › Gestión › Asignar vacaciones LCT* lo hace
-  a mano para cualquier año. No modifica las que ya existen.
+  diaria la crea desde esa fecha para quien le falte; el botón *Asignar vacaciones de un año*, en
+  *Vacaciones › Saldos de vacaciones LCT*, lo hace a mano para cualquier año. No modifica las que ya existen: un
+  saldo mal cargado se corrige en la columna *Corresponden* de la misma pantalla.
 - **Saldos** (*Ausencias › Gestión › Saldos de vacaciones LCT*): corresponden, tomados, liquidados y saldo, por
   persona y año. Los días liquidados (pagados sin gozar) se cargan a mano y descuentan del saldo.
   La ficha de la persona muestra el mismo saldo: el total en el botón *Vacaciones LCT* y el detalle por año
