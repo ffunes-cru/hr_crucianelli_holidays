@@ -66,6 +66,23 @@ empresas seleccionadas en Odoo y los permisos de Ausencias.
 
 En **Vacaciones → Vacaciones por día**, la consulta abre en la fecha de hoy. Elegí otro día
 en el calendario para ver quién figura de vacaciones en esa fecha.
+
+## Cronograma y aviso de vacaciones
+
+**Vacaciones → Cronograma por sector** muestra uno o tres meses: una fila por persona, agrupadas por sector, y cuántas
+faltan cada día. Se filtra por sector y al hacer clic en unas vacaciones se abren. Cada uno ve ahí las mismas
+vacaciones que ya puede ver en la planilla.
+
+La LCT pide avisar las vacaciones con **45 días** de anticipación (art. 154). En cada una se registra *Avisado el*, y
+Odoo calcula la anticipación y si el aviso quedó *En término*, con *Menos de 45 días* o *Sin aviso*:
+
+- **De a uno**, en el formulario de las vacaciones, que también muestra hasta qué día se puede avisar.
+- **De a varios**, eligiéndolas en la planilla y apretando **Registrar aviso**.
+- Los filtros *Vacaciones sin aviso* y *Avisadas con menos de 45 días* arman la lista de lo que falta.
+
+Si después cambia el **primer día**, el aviso se borra, porque era por otra fecha, y queda anotado en el historial. El
+aviso lo registra RR. HH. (*Ausencias: Oficial*); Odoo no le avisa a la persona.
+
 ## Cargar una novedad
 
 Entrá en **Novedades → Novedades → Nuevo** y elegí al colaborador. RR. HH. puede buscarlo por nombre,

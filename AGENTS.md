@@ -31,7 +31,7 @@ se mergea hasta que esa fase se defina. No lo mezcles con otro cambio.
 
 En este repo:
 
-- **En espera:** la planificación de vacaciones (carga por sector, aviso de 45 días, pedidos como excepción). RR. HH. todavía no la definió.
+- **En espera:** la carga colectiva del cierre de fábrica, hasta que RR. HH. conteste en el issue #12.
 
 ## Datos personales: nunca
 
