@@ -3,6 +3,8 @@ Tests del aviso de 45 días y del cronograma de vacaciones por sector.
 """
 from datetime import date, timedelta
 
+from lxml import etree
+
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, HttpCase, tagged
@@ -128,3 +130,15 @@ class TestCronogramaPantalla(CronogramaCommon, HttpCase):
         self.start_tour(
             "/odoo/action-hr_crucianelli_holidays.hr_vacation_schedule_action", "hr_cronograma_vacaciones",
             login="carga_oficial")
+
+    def test_boton_registrar_aviso(self):
+        """La lista de `hr_holidays` esconde los botones que no conoce: el de vacaciones tiene que verse."""
+        view = self.env.ref("hr_crucianelli_holidays.hr_leave_list_vacaciones")
+        arch = etree.fromstring(self.env["hr.leave"].with_user(self.oficial).get_view(view.id, "list")["arch"])
+        self.assertFalse(arch.get("js_class"))
+        self.assertEqual(arch.xpath("//header/button/@string"), ["Registrar aviso"])
+        leave = self._vacaciones(self.oficial)
+        self.start_tour(
+            "/odoo/action-hr_crucianelli_holidays.hr_leave_action_vacaciones", "hr_registrar_aviso",
+            login="carga_oficial")
+        self.assertEqual(leave.vacation_notice_date, fields.Date.context_today(leave))

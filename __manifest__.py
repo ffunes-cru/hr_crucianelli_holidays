@@ -1,6 +1,6 @@
 {
     "name": "Novedades y Vacaciones LCT Crucianelli",
-    "version": "19.0.1.6.0",
+    "version": "19.0.1.6.1",
     "category": "Human Resources/Time Off",
     "summary": "Tipos de novedad con código, vacaciones según la LCT e indicador de ausentismo",
     "author": "Franco Funes",
