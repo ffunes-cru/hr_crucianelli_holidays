@@ -146,11 +146,25 @@
         <field name="mode">primary</field>
         <field name="priority">31</field>
         <field name="arch" type="xml">
-            <xpath expr="//list" position="inside">
+            <!-- La lista de hr_holidays (js_class) solo muestra Aprobar y Rechazar al elegir filas y esconde los
+                 demás botones. Las vacaciones se aprueban al guardar: alcanza con la lista común. -->
+            <xpath expr="//list" position="attributes">
+                <attribute name="js_class"/>
+            </xpath>
+            <xpath expr="//list/header" position="replace">
                 <header>
                     <button name="%(hr_leave_notice_wizard_action)d" type="action" string="Registrar aviso"
                             groups="hr_holidays.group_hr_holidays_user"/>
                 </header>
+            </xpath>
+            <!-- Son todas vacaciones: sin estas dos columnas, las del aviso entran en la pantalla -->
+            <field name="holiday_status_id" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="name" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <xpath expr="//list" position="inside">
                 <field name="vacation_notice_deadline" optional="hide"/>
                 <field name="vacation_notice_date" optional="show"/>
                 <field name="vacation_notice_days" optional="show" invisible="not vacation_notice_date"/>
