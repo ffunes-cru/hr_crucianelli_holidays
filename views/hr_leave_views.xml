@@ -125,6 +125,9 @@
             <xpath expr="//list" position="attributes">
                 <attribute name="default_order">request_date_from desc, id desc</attribute>
             </xpath>
+            <field name="employee_id" position="attributes">
+                <attribute name="width">200px</attribute>
+            </field>
             <field name="employee_id" position="after">
                 <field name="employee_legajo" optional="show"/>
             </field>
@@ -157,21 +160,28 @@
                             groups="hr_holidays.group_hr_holidays_user"/>
                 </header>
             </xpath>
-            <!-- Son todas vacaciones: sin estas dos columnas, las del aviso entran en la pantalla -->
+            <!-- Son todas vacaciones y por día entero: sin el tipo, las observaciones ni la hora, el aviso entra en
+                 la pantalla -->
             <field name="holiday_status_id" position="attributes">
                 <attribute name="optional">hide</attribute>
             </field>
             <field name="name" position="attributes">
                 <attribute name="optional">hide</attribute>
             </field>
-            <xpath expr="//list" position="inside">
+            <field name="date_from" position="replace">
+                <field name="request_date_from" string="Desde"/>
+            </field>
+            <field name="date_to" position="replace">
+                <field name="request_date_to" string="Hasta"/>
+            </field>
+            <field name="duration_display" position="after">
                 <field name="vacation_notice_deadline" optional="hide"/>
                 <field name="vacation_notice_date" optional="show"/>
-                <field name="vacation_notice_days" optional="show" invisible="not vacation_notice_date"/>
-                <field name="vacation_notice_state" optional="show" widget="badge"
+                <field name="vacation_notice_days" optional="hide" invisible="not vacation_notice_date"/>
+                <field name="vacation_notice_state" optional="show" width="130px" widget="badge"
                        decoration-success="vacation_notice_state == 'ok'"
                        decoration-warning="vacation_notice_state == 'late'"/>
-            </xpath>
+            </field>
         </field>
     </record>
 
