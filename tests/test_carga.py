@@ -3,7 +3,7 @@ Tests de la carga ágil: vacaciones aprobadas al guardar, quién las carga y las
 """
 from datetime import date
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 
 
@@ -55,6 +55,41 @@ class TestCargaVacaciones(CargaCommon):
         self.assertEqual(self.asignacion.lct_balance, 4)
         ausencia = self.env["resource.calendar.leaves"].search([("holiday_id", "=", leave.id)])
         self.assertEqual(ausencia.date_to, leave.date_to)
+
+    def _asignar_2025(self, creada, **vals):
+        """Asigna 2025 creada antes o después que 2026: el orden no tiene que cambiar los saldos."""
+        anterior = self.env["hr.leave.allocation"]._lct_generate(2025, self.persona)
+        anterior.write(vals)
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE hr_leave_allocation SET create_date = %s WHERE id = %s", (creada, anterior.id))
+        self.env.invalidate_all()
+        return anterior
+
+    def _saldos(self, *asignaciones):
+        self.env.invalidate_all()
+        return [a.lct_balance for a in asignaciones]
+
+    def test_un_anio_liquidado_no_se_vuelve_a_descontar(self):
+        """2025 está pagado: las vacaciones salen de 2026 aunque 2025 se haya cargado después en Odoo."""
+        anterior = self._asignar_2025("2099-01-01", lct_days_paid=14)
+        self._vacaciones(self.oficial)
+        self.assertEqual(self._saldos(anterior, self.asignacion), [0, 7])
+
+    def test_se_descuenta_primero_el_anio_mas_viejo(self):
+        for creada in ("2000-01-01", "2099-01-01"):
+            with self.subTest(creada=creada), self.env.cr.savepoint() as savepoint:
+                anterior = self._asignar_2025(creada, lct_days_paid=10)
+                self._vacaciones(self.oficial)
+                self.assertEqual(self._saldos(anterior, self.asignacion), [0, 11], "4 de 2025 y 3 de 2026")
+                savepoint.rollback()
+                self.env.invalidate_all()
+
+    def test_no_se_toman_dias_ya_liquidados(self):
+        self.asignacion.lct_days_paid = 10
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self._vacaciones(self.oficial)
+        self._vacaciones(self.oficial, request_date_to="2027-01-21")
+        self.assertEqual(self._saldos(self.asignacion), [0])
 
     def test_el_empleado_no_se_carga_vacaciones(self):
         with self.assertRaises(AccessError):

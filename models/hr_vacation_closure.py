@@ -303,7 +303,7 @@ class HrVacationClosureLine(models.Model):
             return 0
 
     def _apply_ready(self):
-        """Crea las vacaciones, aprobadas, y controla que hayan descontado del año del cierre.
+        """Crea las vacaciones, aprobadas.
 
         Sin el envío de mensajes persona por persona (`leave_fast_create`), igual que la carga grupal de Odoo.
         """
@@ -322,12 +322,6 @@ class HrVacationClosureLine(models.Model):
             line.sudo().write({
                 "leave_id": leave.id, "state": "done", "reason": False,
                 "loaded_from": leave.request_date_from, "loaded_to": leave.request_date_to})
-        allocations = Allocation.sudo().search([
-            ("employee_id", "in", self.employee_id.ids), ("lct_year", "=", self.closure_id.year),
-            ("state", "=", "validate")])
-        allocations.invalidate_recordset(["leaves_taken", "virtual_remaining_leaves"])
-        if any(allocation._lct_available() for allocation in allocations):
-            raise UserError(self.env._("Los días se descontarían de otro año: revisar sus saldos"))
 
     def _apply_move(self):
         """Pasa las vacaciones al último día nuevo. El aviso que se haya dado se borra, porque era por otra fecha."""
