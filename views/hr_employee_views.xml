@@ -31,7 +31,7 @@
                         </list>
                     </field>
                     <button name="action_open_lct_allocations" type="object" class="btn btn-link px-0"
-                            string="Ver en Saldos de vacaciones LCT" invisible="not lct_allocation_ids"/>
+                            string="Ver en Saldos de vacaciones" invisible="not lct_allocation_ids"/>
                 </page>
             </page>
         </field>

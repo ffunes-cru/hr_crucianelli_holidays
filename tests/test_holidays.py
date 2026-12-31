@@ -259,12 +259,13 @@ class TestHolidays(TransactionCase):
         self.assertFalse(wizard.novedad_ids)
         self.assertEqual(wizard.cantidad, 0)
 
-        por_dia = wizard.with_context(consulta_solo_vacaciones=True)
-        por_dia.fecha = last
-        self.assertFalse(por_dia.novedad_ids)
-        por_dia.fecha = date(2026, 11, 6)
-        self.assertEqual(por_dia.novedad_ids._origin, vacation)
-        self.assertEqual(por_dia.cantidad, 1)
+        wizard.tipo_id = self.vacation
+        wizard.fecha = last
+        self.assertFalse(wizard.novedad_ids, "Ese día solo hay una enfermedad")
+        wizard.fecha = date(2026, 11, 6)
+        self.assertEqual(wizard.novedad_ids._origin, vacation)
+        wizard.tipo_id = self.sick
+        self.assertFalse(wizard.novedad_ids)
 
     def test_certificado_vencido(self):
         employee = self._employee(date(2020, 1, 1), legajo=31)
@@ -297,8 +298,22 @@ class TestHolidays(TransactionCase):
         root.name = "Vacaciones"
         self.env["hr.leave.type"]._rename_time_off_menus()
         self.assertEqual(root.name, "Novedades")
+
+    def test_un_solo_menu_para_cargar(self):
+        """Novedades y vacaciones entran por el mismo lugar y no quedan los menús del estándar que lo repiten."""
+        officer = new_test_user(self.env, login="oficial_menus", groups="hr_holidays.group_hr_holidays_user")
+        root = self.env.ref("hr_holidays.menu_hr_holidays_root")
+        menus = self.env["ir.ui.menu"].with_user(officer)
+        visibles = menus.search([("parent_id", "=", root.id)])
+        self.assertEqual(visibles.mapped("name")[:4], [
+            "Novedades", "Novedades por día", "Cronograma de vacaciones", "Saldos de vacaciones"])
+        for name in ("my_leaves", "dashboard", "management"):
+            self.assertNotIn(self.env.ref(f"hr_holidays.menu_hr_holidays_{name}"), visibles)
         novedades = self.env.ref("hr_crucianelli_holidays.hr_leave_action_novedades")
-        self.assertIn("is_lct_vacation", novedades.domain)
+        self.assertNotIn("is_lct_vacation", novedades.domain)
+        # Un empleado sin permisos de Novedades no tiene nada para hacer ahí: no ve la aplicación
+        basic = new_test_user(self.env, login="empleado_menus", groups="base.group_user")
+        self.assertNotIn(root.id, self.env["ir.ui.menu"].with_user(basic).load_menus(False))
 
     def test_tope_de_dias(self):
         employee = self._employee(date(2020, 1, 1), legajo=33)

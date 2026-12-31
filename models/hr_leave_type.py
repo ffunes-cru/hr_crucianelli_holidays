@@ -7,8 +7,6 @@ from odoo import api, fields, models
 ## las novedades. Sólo se pisan los nombres de origen, no uno que haya puesto RR. HH.
 CORE_MENU_NAMES = {
     "hr_holidays.menu_hr_holidays_root": ("Novedades", {"Time Off", "Vacaciones", "Ausencias", "Tiempo personal"}),
-    "hr_holidays.menu_open_department_leave_approve": (
-        "Todas las novedades", {"Time Off", "Vacaciones", "Ausencias", "Tiempo personal"}),
 }
 
 

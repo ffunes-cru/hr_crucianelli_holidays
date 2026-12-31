@@ -33,12 +33,13 @@ class TestCargaVacaciones(CargaCommon):
     """Las vacaciones las define RR. HH."""
 
     def test_quedan_aprobadas_al_guardar(self):
-        view = self.env.ref("hr_crucianelli_holidays.hr_leave_form_vacaciones")
+        view = self.env.ref("hr_crucianelli_holidays.hr_leave_form_novedades")
         leave = self.env["hr.leave"].with_user(self.oficial).with_context(
-            carga_novedades=True, carga_vacaciones=True, default_employee_id=False)
+            carga_novedades=True, default_employee_id=False)
         with Form(leave, view=view) as form:
-            self.assertEqual(form.holiday_status_id, self.vacation)
+            self.assertFalse(form.holiday_status_id, "RR. HH. elige el tipo, sea o no vacaciones")
             form.employee_id = self.persona
+            form.holiday_status_id = self.vacation
             form.request_date_from = date(2027, 1, 18)
             form.request_date_to = date(2027, 1, 24)
         self.assertEqual(form.record.state, "validate")
@@ -47,7 +48,7 @@ class TestCargaVacaciones(CargaCommon):
     def test_el_oficial_corrige_las_fechas_ya_aprobadas(self):
         """Sin volver a aprobar, y con el saldo y el calendario al día."""
         leave = self._vacaciones(self.oficial)
-        view = self.env.ref("hr_crucianelli_holidays.hr_leave_form_vacaciones")
+        view = self.env.ref("hr_crucianelli_holidays.hr_leave_form_novedades")
         with Form(leave, view=view) as form:
             form.request_date_to = date(2027, 1, 27)
         self.assertEqual((leave.state, leave.number_of_days), ("validate", 10))
@@ -90,8 +91,13 @@ class TestGuardarYNuevo(CargaCommon, HttpCase):
         self.env["hr.employee"].create({
             "name": "Persona Tour Dos", "legajo": 9102, "company_id": self.company.id,
             "contract_date_start": "2025-01-02"})
+        # El tour carga las vacaciones con las fechas que propone el formulario, que son las de hoy
+        self.asignacion.date_from = "2020-01-01"
         action = self.env.ref("hr_crucianelli_holidays.hr_leave_action_novedades")
         self.start_tour(f"/odoo/action-{action.id}", "hr_crucianelli_guardar_y_nuevo", login="carga_oficial")
         leaves = self.env["hr.leave"].search([("employee_id.legajo", "in", (9101, 9102))])
         self.assertEqual(sorted(leaves.employee_id.mapped("legajo")), [9101, 9102])
         self.assertEqual(set(leaves.mapped("state")), {"validate"})
+        self.assertEqual(
+            leaves.filtered("holiday_status_id.is_lct_vacation").employee_id, self.persona,
+            "Unas vacaciones y una suspensión, desde el mismo formulario")

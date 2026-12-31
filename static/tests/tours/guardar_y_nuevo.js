@@ -1,7 +1,7 @@
-/** @file Carga dos novedades seguidas con "Guardar y nuevo" y comprueba que el formulario vuelve vacío. */
+/** @file Carga unas vacaciones y otra novedad seguidas con "Guardar y nuevo" y comprueba que el formulario vuelve vacío. */
 import { registry } from "@web/core/registry";
 
-const cargar = (legajo, persona) => [
+const cargar = (legajo, persona, tipo) => [
     {
         content: "El formulario está vacío",
         trigger: ".o_field_widget[name=employee_id] input:value(/^$/)",
@@ -23,16 +23,16 @@ const cargar = (legajo, persona) => [
     {
         content: "Buscar el tipo",
         trigger: ".o_field_widget[name=holiday_status_id] input",
-        run: "edit Suspensión",
+        run: `edit ${tipo}`,
     },
     {
         content: "Elegir el tipo",
-        trigger: ".o-autocomplete--dropdown-item:contains('Suspensión')",
+        trigger: `.o-autocomplete--dropdown-item:contains('${tipo}')`,
         run: "click",
     },
     {
         content: "El tipo quedó elegido",
-        trigger: ".o_field_widget[name=holiday_status_id] input:value('Suspensión')",
+        trigger: `.o_field_widget[name=holiday_status_id] input:value('${tipo}')`,
     },
     {
         content: "Guardar y nuevo",
@@ -44,8 +44,8 @@ const cargar = (legajo, persona) => [
 registry.category("web_tour.tours").add("hr_crucianelli_guardar_y_nuevo", {
     steps: () => [
         { trigger: ".o_list_button_add", run: "click" },
-        ...cargar("9101", "Persona Tour Uno"),
-        ...cargar("9102", "Persona Tour Dos"),
+        ...cargar("9101", "Persona Tour Uno", "Vacaciones LCT"),
+        ...cargar("9102", "Persona Tour Dos", "Suspensión"),
         {
             content: "Vuelve vacío",
             trigger: ".o_field_widget[name=employee_id] input:value(/^$/)",
