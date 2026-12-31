@@ -91,6 +91,24 @@ Odoo calcula la anticipación y si el aviso quedó *En término*, con *Menos de 
 Si después cambia el **primer día**, el aviso se borra, porque era por otra fecha, y queda anotado en el historial. El
 aviso lo registra RR. HH. (*Ausencias: Oficial*); Odoo no le avisa a la persona.
 
+## Cierre de fábrica
+
+Carga de una vez las vacaciones de todos, para que terminen el mismo día. Se abre desde **Novedades → Saldos de
+vacaciones → Cierre de fábrica** y lo usa RR. HH. (*Ausencias: Oficial*). Las reglas salen del issue #12.
+
+1. Se crea con el **último día**, las empresas y a quién dejar afuera (sectores, con sus subsectores, o personas).
+2. **Calcular** arma la lista sin cargar nada. El primer día de cada uno sale de los días que le corresponden.
+3. **Cargar vacaciones** las crea, aprobadas.
+
+Solo se carga a quien tiene disponibles **todos** los días del año. Los demás quedan en **Para revisar**, con el motivo:
+sin asignación, sin saldo, saldo parcial, días de años anteriores, otra novedad en esas fechas o una baja programada.
+También va ahí quien Odoo rechace al cargar, sin frenar al resto.
+
+El cierre se puede editar después: se vuelve a calcular y a cargar, y corrige las fechas o quita las vacaciones que él
+mismo cargó. Lo que RR. HH. corrigió o rechazó a mano no se toca. No se borra un cierre con vacaciones vigentes.
+
+Los modelos son `hr.vacation.closure` y `hr.vacation.closure.line`; la lista queda guardada para resolver los casos.
+
 ## Cargar una novedad
 
 Entrá en **Novedades → Novedades → Nuevo** y elegí al colaborador. RR. HH. puede buscarlo por nombre,

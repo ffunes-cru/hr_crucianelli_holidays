@@ -31,7 +31,7 @@ se mergea hasta que esa fase se defina. No lo mezcles con otro cambio.
 
 En este repo:
 
-- **En espera:** la carga colectiva del cierre de fábrica, hasta que RR. HH. conteste en el issue #12.
+- **En espera:** cargar vacaciones a un grupo con fechas fijas, por fuera del cierre de fábrica (issue #12).
 
 ## Datos personales: nunca
 
