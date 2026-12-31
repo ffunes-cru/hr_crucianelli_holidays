@@ -107,7 +107,7 @@ export class CronogramaVacaciones extends Component {
     async open(person, day) {
         const leave = this.leaveOn(person, day);
         if (leave) {
-            await this.action.doAction("hr_crucianelli_holidays.hr_leave_action_vacaciones", {
+            await this.action.doAction("hr_crucianelli_holidays.hr_leave_action_novedades", {
                 viewType: "form",
                 props: { resId: leave.id },
             });

@@ -92,7 +92,7 @@ class HrEmployee(models.Model):
     lct_allocation_ids = fields.One2many(
         "hr.leave.allocation", compute="_compute_lct_allocations", string="Vacaciones LCT",
         groups="hr_holidays.group_hr_holidays_user",
-        help="Saldo de vacaciones LCT por año, el mismo de Novedades › Vacaciones › Saldos de vacaciones LCT.",
+        help="Saldo de vacaciones LCT por año, el mismo de Novedades › Saldos de vacaciones.",
     )
     lct_balance_total = fields.Float(
         compute="_compute_lct_allocations", string="Saldo LCT", groups="hr_holidays.group_hr_holidays_user",

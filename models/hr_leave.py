@@ -76,10 +76,7 @@ class HrLeave(models.Model):
         """Evita que el formulario dedicado preseleccione un tipo mediante la clave del estándar."""
         if not self.env.context.get("carga_novedades"):
             return super().default_get(fields_list)
-        defaults = super(HrLeave, self.with_context(holiday_status_display_name=False)).default_get(fields_list)
-        if self.env.context.get("carga_vacaciones") and "holiday_status_id" in fields_list:
-            defaults["holiday_status_id"] = self.env["hr.leave.allocation"]._lct_vacation_type(self.env.company).id
-        return defaults
+        return super(HrLeave, self.with_context(holiday_status_display_name=False)).default_get(fields_list)
 
     @api.model_create_multi
     def create(self, vals_list):

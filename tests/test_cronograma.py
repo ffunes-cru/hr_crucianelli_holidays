@@ -132,13 +132,15 @@ class TestCronogramaPantalla(CronogramaCommon, HttpCase):
             login="carga_oficial")
 
     def test_boton_registrar_aviso(self):
-        """La lista de `hr_holidays` esconde los botones que no conoce: el de vacaciones tiene que verse."""
-        view = self.env.ref("hr_crucianelli_holidays.hr_leave_list_vacaciones")
+        """La lista de `hr_holidays` esconde los botones que no conoce: el del aviso se ve si hay vacaciones elegidas."""
+        view = self.env.ref("hr_crucianelli_holidays.hr_leave_list_novedades")
         arch = etree.fromstring(self.env["hr.leave"].with_user(self.oficial).get_view(view.id, "list")["arch"])
-        self.assertFalse(arch.get("js_class"))
-        self.assertEqual(arch.xpath("//header/button/@string"), ["Registrar aviso"])
+        self.assertEqual(arch.get("js_class"), "hr_novedad_list")
+        self.assertIn("Registrar aviso", arch.xpath("//header/button/@string"))
         leave = self._vacaciones(self.oficial)
+        suspension = self.env.ref("hr_crucianelli_holidays.leave_type_suspension")
+        self._vacaciones(self.oficial, employee_id=self.otra.id, holiday_status_id=suspension.id)
         self.start_tour(
-            "/odoo/action-hr_crucianelli_holidays.hr_leave_action_vacaciones", "hr_registrar_aviso",
+            "/odoo/action-hr_crucianelli_holidays.hr_leave_action_novedades", "hr_registrar_aviso",
             login="carga_oficial")
         self.assertEqual(leave.vacation_notice_date, fields.Date.context_today(leave))

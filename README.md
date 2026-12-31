@@ -40,10 +40,20 @@ después sin volver a aprobar. Las vacaciones sólo las carga RR. HH. (*Ausencia
 y el servidor rechaza que se las cargue. Son de todas las empresas y se ajustan en *Novedades › Configuración › Tipos de permisos*;
 una actualización del módulo no pisa los cambios.
 
-La aplicación de Odoo (*Time Off*, "Vacaciones" en castellano) se renombra a **Novedades** y separa en pantalla
-dos menús sobre el mismo modelo `hr.leave`: *Novedades* (todo menos vacaciones) y *Vacaciones* (las cargadas,
-los saldos LCT y la asignación anual). Es el mismo modelo a propósito: el control de fichadas, el ausentismo y
-la liquidación leen de un solo lugar.
+La aplicación de Odoo (*Time Off*, "Vacaciones" en castellano) se renombra a **Novedades**. Las vacaciones son un tipo
+de novedad más, sobre el mismo modelo `hr.leave`: el control de fichadas, el ausentismo y la liquidación leen de un
+solo lugar.
+
+| Menú | Para qué |
+|---|---|
+| **Novedades** | Cargar y consultar todo, vacaciones incluidas |
+| **Novedades por día** | Quién tiene algo vigente en una fecha |
+| **Cronograma de vacaciones** | Quién falta cada día, por sector |
+| **Saldos de vacaciones** | Días que corresponden, tomados y saldo; asignación anual |
+| **Reportes** y **Configuración** | Los del estándar y el indicador de ausentismo |
+
+*Mi tiempo*, *Información general* y *Gestión*, del estándar, quedan archivados en `views/menus.xml`: los empleados no
+entran a Odoo y *Gestión* repetía Novedades. Quien no tiene permisos de Novedades no ve la aplicación.
 
 Cada tipo tiene además estos parámetros, para que RR. HH. arme sus propios tipos (por ejemplo, cada licencia
 especial):
@@ -61,15 +71,13 @@ en `hr_crucianelli_attendance`.
 
 En la pestaña **Novedades por día**, elegí una fecha en el calendario. La pantalla muestra las novedades
 cuyo período incluye ese día, incluidas las vacaciones, con el estado de cada registro. Marcá
-**Incluir rechazadas y canceladas** para sumarlas al listado y al total. La consulta respeta las
+**Incluir rechazadas y canceladas** para sumarlas al listado y al total. Con **Tipo de novedad** se deja
+uno solo, por ejemplo *Vacaciones LCT* para ver quién está de vacaciones. La consulta respeta las
 empresas seleccionadas en Odoo y los permisos de Ausencias.
-
-En **Vacaciones → Vacaciones por día**, la consulta abre en la fecha de hoy. Elegí otro día
-en el calendario para ver quién figura de vacaciones en esa fecha.
 
 ## Cronograma y aviso de vacaciones
 
-**Vacaciones → Cronograma por sector** muestra uno o tres meses: una fila por persona, agrupadas por sector, y cuántas
+**Novedades → Cronograma de vacaciones** muestra uno o tres meses: una fila por persona, agrupadas por sector, y cuántas
 faltan cada día. Se filtra por sector y al hacer clic en unas vacaciones se abren. Cada uno ve ahí las mismas
 vacaciones que ya puede ver en la planilla.
 
@@ -77,7 +85,7 @@ La LCT pide avisar las vacaciones con **45 días** de anticipación (art. 154). 
 Odoo calcula la anticipación y si el aviso quedó *En término*, con *Menos de 45 días* o *Sin aviso*:
 
 - **De a uno**, en el formulario de las vacaciones, que también muestra hasta qué día se puede avisar.
-- **De a varios**, eligiéndolas en la planilla y apretando **Registrar aviso**.
+- **De a varios**, eligiéndolas en la planilla y apretando **Registrar aviso**, que aparece al elegir vacaciones.
 - Los filtros *Vacaciones sin aviso* y *Avisadas con menos de 45 días* arman la lista de lo que falta.
 
 Si después cambia el **primer día**, el aviso se borra, porque era por otra fecha, y queda anotado en el historial. El
@@ -87,15 +95,15 @@ aviso lo registra RR. HH. (*Ausencias: Oficial*); Odoo no le avisa a la persona.
 
 Entrá en **Novedades → Novedades → Nuevo** y elegí al colaborador. RR. HH. puede buscarlo por nombre,
 legajo o DNI. Al elegirlo se completa el sector y, en una sesión multiempresa, se muestra su empresa.
-Elegí el tipo de novedad, indicá las fechas y, si el tipo es por horas, el horario desde y hasta.
+Elegí el tipo de novedad (en *Vacaciones LCT* se ve el saldo), indicá las fechas y, si el tipo es por horas, el horario desde y hasta.
 Odoo muestra la cantidad calculada según el calendario del empleado y la unidad del tipo.
 Agregá observaciones y adjuntá un certificado o comprobante si corresponde.
 
 Para cargar varias seguidas usá **Guardar y nuevo**: guarda la novedad y deja el formulario vacío.
 
 Al guardar volvés a encontrar el registro en la planilla, que muestra primero las novedades más
-recientes. Podés consultar o adjuntar documentación después desde el registro. Las vacaciones LCT
-se cargan en **Vacaciones → Vacaciones cargadas**.
+recientes. Podés consultar o adjuntar documentación después desde el registro. A la izquierda se filtra
+por empresa, tipo de novedad y sector.
 
 ## Vacaciones LCT
 
@@ -114,9 +122,9 @@ Días corridos que corresponden por año, según la antigüedad **al 31 de dicie
   fecha de ingreso del contrato.
 - **Asignación:** una por persona y por año, sobre el tipo *Vacaciones LCT*, válida desde el 1/10. Una tarea
   diaria la crea desde esa fecha para quien le falte; el botón *Asignar vacaciones de un año*, en
-  *Vacaciones › Saldos de vacaciones LCT*, lo hace a mano para cualquier año. No modifica las que ya existen: un
+  *Novedades › Saldos de vacaciones*, lo hace a mano para cualquier año. No modifica las que ya existen: un
   saldo mal cargado se corrige en la columna *Corresponden* de la misma pantalla.
-- **Saldos** (*Ausencias › Gestión › Saldos de vacaciones LCT*): corresponden, tomados, liquidados y saldo, por
+- **Saldos** (*Novedades › Saldos de vacaciones*): corresponden, tomados, liquidados y saldo, por
   persona y año. Los días liquidados (pagados sin gozar) se cargan a mano y descuentan del saldo.
   La ficha de la persona muestra el mismo saldo: el total en el botón *Vacaciones LCT* y el detalle por año
   en la pestaña del mismo nombre (lo ve quien es *Ausencias: Oficial*).
