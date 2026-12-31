@@ -35,6 +35,11 @@ class HrLeaveAllocation(models.Model):
     _lct_days_paid_positive = models.Constraint(
         "CHECK(lct_days_paid IS NULL OR lct_days_paid >= 0)", "Los días liquidados no pueden ser negativos.")
 
+    @api.depends("lct_days_paid", "lct_year")
+    def _compute_leaves(self):
+        """Los días liquidados cambian de qué año se descuenta (`hr.employee._get_consumed_leaves`)."""
+        super()._compute_leaves()
+
     @api.depends("number_of_days", "leaves_taken", "lct_days_paid")
     def _compute_lct_balance(self):
         """Saldo = corresponden − tomados − liquidados."""
@@ -43,10 +48,9 @@ class HrLeaveAllocation(models.Model):
             allocation.lct_balance = allocation.number_of_days - allocation.leaves_taken - allocation.lct_days_paid
 
     def _lct_available(self):
-        """@return Días que todavía se pueden cargar de este año: descuenta también lo que falta aprobar y lo
-        liquidado."""
+        """@return Días que todavía se pueden cargar de este año: descuenta lo liquidado y lo que falta aprobar."""
         self.ensure_one()
-        return self.virtual_remaining_leaves - self.lct_days_paid
+        return self.virtual_remaining_leaves
 
     @api.model
     def _lct_vacation_type(self, company):

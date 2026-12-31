@@ -1,7 +1,7 @@
 """@file
 Tests del cierre de fábrica: quién se carga, quién queda para revisar y qué pasa al editarlo.
 """
-from datetime import date, datetime
+from datetime import date
 
 from freezegun import freeze_time
 
@@ -117,28 +117,15 @@ class TestCierre(TransactionCase):
         self.assertEqual(self._linea(self._cierre(), self.nuevo).reason, "Le quedan 10 de 14 días")
 
     def test_un_anio_anterior_liquidado_no_se_mezcla(self):
-        """Odoo descuenta de la asignación creada última y no sabe de días liquidados. Si iba a descontar de 2025,
-        la persona queda para revisar y con los saldos intactos, sin frenar a las demás."""
-        bien, mal = self._persona(9206, "2024-03-01"), self._persona(9207, "2024-03-01")
-        for employee, ultima in ((bien, 2026), (mal, 2025)):
-            for year in (2025, 2026):
-                allocation = self._asignar(employee, year)
-                if year == 2025:
-                    allocation.lct_days_paid = allocation.number_of_days
-                self.env.flush_all()
-                self.env.cr.execute(
-                    "UPDATE hr_leave_allocation SET create_date = %s WHERE id = %s",
-                    (datetime(2026, 10, 2 if year == ultima else 1), allocation.id))
-        self.env.invalidate_all()
+        """Lo liquidado de 2025 no cuenta como saldo y las vacaciones se descuentan de 2026."""
+        otro = self._persona(9206, "2024-03-01")
+        self._asignar(otro)
+        anterior = self._asignar(otro, 2025)
+        anterior.lct_days_paid = anterior.number_of_days
         closure = self._cierre()
-        self.assertFalse(closure.review_count, "Lo liquidado de 2025 no cuenta como saldo")
+        self.assertFalse(closure.review_count)
         closure.action_load()
-        self.assertEqual((self._saldo(bien), self._saldo(bien, 2025)), (0, 0))
-        self.assertEqual(closure.review_line_ids.employee_id, mal)
-        self.assertIn("otro año", closure.review_line_ids.reason)
-        self.assertFalse(closure.review_line_ids.leave_id)
-        self.assertEqual((self._saldo(mal), self._saldo(mal, 2025)), (14, 0))
-        self.assertEqual(closure.done_count, 4)
+        self.assertEqual((self._saldo(otro), self._saldo(otro, 2025)), (0, 0))
 
     def test_novedad_superpuesta_y_baja_programada(self):
         self._novedad(self.nuevo, "2027-01-18", "2027-01-20", self.sick)

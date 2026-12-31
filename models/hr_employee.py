@@ -157,6 +157,65 @@ class HrEmployee(models.Model):
                 return days, f"Más de {years} años de antigüedad al 31/12/{year}"
         return LCT_BASE_DAYS, f"Hasta 5 años de antigüedad al 31/12/{year}"
 
+    def _get_consumed_leaves(self, leave_types, target_date=False, ignore_future=False):
+        """Reparte las vacaciones LCT entre los años: primero el más viejo, y sin contar los días liquidados.
+
+        Odoo descuenta de la asignación creada última y no conoce los días liquidados, así que podía descontar de un
+        año ya pagado y dejarlo en negativo. Los demás tipos quedan como los calcula Odoo.
+        """
+        consumed, extra = super()._get_consumed_leaves(leave_types, target_date, ignore_future)
+        vacation_types = leave_types.filtered("is_lct_vacation")
+        employees = self or self._get_contextual_employee()
+        if not vacation_types or not employees:
+            return consumed, extra
+        domain = Domain([
+            ("holiday_status_id", "in", vacation_types.ids), ("employee_id", "in", employees.ids),
+            ("state", "in", ("confirm", "validate1", "validate")),
+            ("id", "not in", self.env.context.get("ignored_leave_ids") or [])])
+        if ignore_future:
+            domain &= Domain("date_from", "<=", target_date or fields.Date.today())
+        leaves = self.env["hr.leave"].search(domain, order="date_from, id").grouped(
+            lambda leave: (leave.employee_id, leave.holiday_status_id))
+        for employee in employees:
+            for leave_type in vacation_types:
+                self._lct_share_leaves(
+                    consumed[employee][leave_type], extra[employee][leave_type],
+                    leaves.get((employee, leave_type), self.env["hr.leave"]))
+        return consumed, extra
+
+    @staticmethod
+    def _lct_share_leaves(consumed, extra, leaves):
+        """Rehace el reparto de una persona sobre lo que calculó Odoo.
+
+        @param consumed Consumo por asignación; se modifica.
+        @param extra Días que no entran en ninguna asignación; se modifica.
+        @param leaves Vacaciones de la persona, de la más vieja a la más nueva.
+        """
+        allocations = sorted(consumed, key=lambda a: (a.lct_year, a.date_from, a.id))
+        for allocation in allocations:
+            left = max(consumed[allocation]["max_leaves"] - allocation.lct_days_paid, 0)
+            consumed[allocation].update(
+                remaining_leaves=left, virtual_remaining_leaves=left, leaves_taken=0, virtual_leaves_taken=0)
+        extra["excess_days"].clear()
+        for leave in leaves:
+            pending = leave.number_of_days
+            validated = leave.state == "validate"
+            for allocation in allocations:
+                data = consumed[allocation]
+                if (allocation.date_from > leave.request_date_to
+                        or allocation.date_to and allocation.date_to < leave.request_date_from):
+                    continue
+                days = min(pending, data["virtual_remaining_leaves"])
+                data["virtual_leaves_taken"] += days
+                data["virtual_remaining_leaves"] -= days
+                if validated:
+                    data["leaves_taken"] += days
+                    data["remaining_leaves"] -= days
+                pending -= days
+            if round(pending, 2) > 0:
+                extra["excess_days"][leave.request_date_to] = {
+                    "amount": pending, "is_virtual": not validated, "leave_id": leave.id}
+
     def action_open_lct_allocations(self):
         """Abre los saldos de vacaciones LCT de la persona."""
         self.ensure_one()

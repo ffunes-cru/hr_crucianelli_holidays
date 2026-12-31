@@ -144,6 +144,8 @@ Días corridos que corresponden por año, según la antigüedad **al 31 de dicie
   saldo mal cargado se corrige en la columna *Corresponden* de la misma pantalla.
 - **Saldos** (*Novedades › Saldos de vacaciones*): corresponden, tomados, liquidados y saldo, por
   persona y año. Los días liquidados (pagados sin gozar) se cargan a mano y descuentan del saldo.
+- **De qué año se descuenta:** primero del más viejo que tenga días, sin contar los liquidados. Odoo, sin este módulo,
+  descuenta de la asignación creada última y no conoce los días liquidados.
   La ficha de la persona muestra el mismo saldo: el total en el botón *Vacaciones LCT* y el detalle por año
   en la pestaña del mismo nombre (lo ve quien es *Ausencias: Oficial*).
 
