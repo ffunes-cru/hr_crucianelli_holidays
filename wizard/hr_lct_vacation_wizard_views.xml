@@ -10,7 +10,7 @@
                     de ese año: 14, 21, 28 o 35 días corridos. No modifica las que ya están asignadas.
                 </p>
                 <group>
-                    <field name="year" options="{'format': false}"/>
+                    <field name="year" options="{'enable_formatting': False}"/>
                     <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"
                            options="{'no_create': True}"/>
                 </group>

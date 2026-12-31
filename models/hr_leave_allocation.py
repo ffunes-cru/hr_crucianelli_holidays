@@ -42,6 +42,12 @@ class HrLeaveAllocation(models.Model):
             allocation.lct_days_taken = allocation.leaves_taken
             allocation.lct_balance = allocation.number_of_days - allocation.leaves_taken - allocation.lct_days_paid
 
+    def _lct_available(self):
+        """@return Días que todavía se pueden cargar de este año: descuenta también lo que falta aprobar y lo
+        liquidado."""
+        self.ensure_one()
+        return self.virtual_remaining_leaves - self.lct_days_paid
+
     @api.model
     def _lct_vacation_type(self, company):
         """@return Tipo de ausencia de vacaciones LCT de la empresa (propio o compartido).
